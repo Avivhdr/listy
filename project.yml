@@ -1,0 +1,56 @@
+name: Listy
+options:
+  bundleIdPrefix: com.avivhadar
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Listy:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/Listy
+    settings:
+      base:
+        PRODUCT_NAME: Listy
+        PRODUCT_BUNDLE_IDENTIFIER: com.avivhadar.Listy
+        GENERATE_INFOPLIST_FILE: YES
+        # Menu bar only: no Dock icon, no app menu.
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_CFBundleDisplayName: Listy
+        # Ad-hoc signing until distribution is set up (see PRODUCT.md, "Distribution").
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+  ListyTests:
+    type: bundle.unit-test
+    platform: macOS
+    # Hostless logic tests: the pure Model/ sources compile straight into the test bundle, so
+    # the suite runs without launching the app.
+    sources:
+      - path: Tests/ListyTests
+      - path: Sources/Listy/Model
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.avivhadar.ListyTests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  Listy:
+    build:
+      targets:
+        Listy: all
+        ListyTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ListyTests
+    archive:
+      config: Release
