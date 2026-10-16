@@ -52,51 +52,96 @@ struct PaletteColor: Equatable {
     }
 }
 
+/// Which color scheme the panel uses. Stored in PersistedState; `system` follows macOS.
+enum AppearanceMode: String, Codable, CaseIterable {
+    case system, light, dark
+}
+
+/// One complete set of panel colors. Every text color must clear WCAG AA on every surface in
+/// `textSurfaces`; ListyPaletteTests checks both schemes.
+struct ColorScheme: Equatable {
+    /// Panel gradient, top to bottom. Opaque.
+    let surfaceTop: PaletteColor
+    let surfaceBottom: PaletteColor
+    /// The capture field and the inline editor.
+    let field: PaletteColor
+    /// A hovered or keyboard-selected row.
+    let rowSelected: PaletteColor
+    /// Note text and typed text.
+    let text: PaletteColor
+    /// Idle tab labels, captions, empty-state text.
+    let textDim: PaletteColor
+    /// Field placeholder.
+    let placeholder: PaletteColor
+    /// The gripper and idle row controls. Non-text: 3:1.
+    let glyph: PaletteColor
+    /// The delete control on hover. Non-text: 3:1.
+    let danger: PaletteColor
+    /// The highlighter. Only ever a fill behind text: the active tab, a checked note mid-swipe,
+    /// the drop line, an undone note's wash.
+    let highlighter: PaletteColor
+    /// Text set on a `highlighter` fill.
+    let onHighlighter: PaletteColor
+    /// Hairline under the capture field and around the panel edge.
+    let rule: PaletteColor
+    /// Drop shadow strength.
+    let shadowAlpha: Double
+
+    var textSurfaces: [PaletteColor] { [surfaceTop, surfaceBottom, field, rowSelected] }
+}
+
 enum ListyPalette {
 
-    // MARK: - Surfaces (opaque)
-
-    /// Panel gradient, top to bottom.
-    static let ink = PaletteColor(hex: 0x1F2027)
-    static let inkDeep = PaletteColor(hex: 0x15161B)
-    /// The capture field and inline editor: white at 7% over `ink`.
-    static let fieldFillAlpha = 0.07
-    static var field: PaletteColor { PaletteColor.white.withAlpha(fieldFillAlpha).composited(over: ink) }
-    /// A hovered or keyboard-selected row: white at 5% over `ink`.
-    static let rowSelectedAlpha = 0.05
-    static var rowSelected: PaletteColor {
-        PaletteColor.white.withAlpha(rowSelectedAlpha).composited(over: ink)
-    }
-
-    /// Every surface text can sit on.
-    static var textSurfaces: [PaletteColor] { [ink, inkDeep, field, rowSelected] }
-
-    // MARK: - Text
-
-    /// Note text and typed text.
-    static let paper = PaletteColor(hex: 0xF5F1E8)
-    /// Idle tab labels, captions, empty-state text.
-    static let paperDim = PaletteColor(hex: 0xB9B5AC)
-    /// Field placeholder.
-    static let placeholder = PaletteColor(hex: 0xA29F98)
-
-    // MARK: - Accent
-
-    /// The caret, the active tab, the check, the check-off swipe, the drop line.
+    /// The highlighter yellow, shared by both schemes.
     static let highlighter = PaletteColor(hex: 0xFFD23F)
-    /// Text set on a `highlighter` fill (the active tab, a checked note mid-swipe).
-    static let onHighlighter = inkDeep
 
-    // MARK: - Glyphs (non-text, WCAG 3:1)
+    /// Paper: a warm off-white card with ink text.
+    static let light: ColorScheme = {
+        let paper = PaletteColor(hex: 0xF7F2E4)
+        let ink = PaletteColor(hex: 0x1E1B16)
+        return ColorScheme(
+            surfaceTop: paper,
+            surfaceBottom: PaletteColor(hex: 0xEEE7D5),
+            field: ink.withAlpha(0.06).composited(over: paper),
+            rowSelected: ink.withAlpha(0.05).composited(over: paper),
+            text: ink,
+            textDim: PaletteColor(hex: 0x5C5548),
+            placeholder: PaletteColor(hex: 0x6B6457),
+            glyph: PaletteColor(hex: 0x7A7264),
+            danger: PaletteColor(hex: 0xB8402E),
+            highlighter: highlighter,
+            onHighlighter: ink,
+            rule: ink.withAlpha(0.12),
+            shadowAlpha: 0.28)
+    }()
 
-    /// The gripper and idle row controls.
-    static let glyph = PaletteColor(hex: 0x8A877F)
-    /// The delete control on hover.
-    static let coral = PaletteColor(hex: 0xFF8C7A)
+    /// Ink: a near-black card with paper-coloured text.
+    static let dark: ColorScheme = {
+        let ink = PaletteColor(hex: 0x1F2027)
+        return ColorScheme(
+            surfaceTop: ink,
+            surfaceBottom: PaletteColor(hex: 0x15161B),
+            field: PaletteColor.white.withAlpha(0.07).composited(over: ink),
+            rowSelected: PaletteColor.white.withAlpha(0.05).composited(over: ink),
+            text: PaletteColor(hex: 0xF5F1E8),
+            textDim: PaletteColor(hex: 0xB9B5AC),
+            placeholder: PaletteColor(hex: 0xA29F98),
+            glyph: PaletteColor(hex: 0x8A877F),
+            danger: PaletteColor(hex: 0xFF8C7A),
+            highlighter: highlighter,
+            onHighlighter: PaletteColor(hex: 0x15161B),
+            rule: PaletteColor.white.withAlpha(0.10),
+            shadowAlpha: 0.45)
+    }()
 
-    // MARK: - Elevation
+    static let all: [ColorScheme] = [light, dark]
 
-    static let shadowAlpha = 0.45
-    /// A hairline rim on the panel's edge, so it separates from a dark app behind it.
-    static let rimAlpha = 0.10
+    /// The scheme to draw with, given the user's choice and whether macOS is in dark mode.
+    static func scheme(for mode: AppearanceMode, systemIsDark: Bool) -> ColorScheme {
+        switch mode {
+        case .light: return light
+        case .dark: return dark
+        case .system: return systemIsDark ? dark : light
+        }
+    }
 }

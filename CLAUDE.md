@@ -28,7 +28,7 @@ moved note lands, where a restored note goes), move it into Model and test it.
 ## Contrast is a tested invariant
 
 The panel floats over any app and wallpaper. Its surface is opaque, and every text color in
-`Model/ListyPalette.swift` must clear WCAG AA against every surface it can sit on.
+`Model/ListyPalette.swift` must clear WCAG AA against every surface it can sit on, in both the light and dark schemes.
 `Tests/ListyTests/ListyPaletteTests.swift` enforces this. Change a color only with those tests
 green, and update DESIGN.md's frontmatter to match.
 

@@ -1,53 +1,49 @@
 import XCTest
 
-// WCAG 2.1 AA, enforced. Body text needs 4.5:1 against every surface it can sit on; non-text
-// glyphs need 3:1. Change a color in ListyPalette only with these green.
+// WCAG 2.1 AA, enforced for both schemes. Text needs 4.5:1 against every surface it can sit on;
+// non-text glyphs need 3:1. Change a color in ListyPalette only with these green.
 final class ListyPaletteTests: XCTestCase {
 
-    private func assertContrast(_ fg: PaletteColor, on surfaces: [PaletteColor], atLeast floor: Double,
-                                _ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        for (i, bg) in surfaces.enumerated() {
-            let ratio = PaletteColor.contrastRatio(fg, bg)
-            XCTAssertGreaterThanOrEqual(ratio, floor, "\(name) on surface \(i): \(ratio)", file: file, line: line)
+    private let schemes: [(String, ColorScheme)] = [("light", ListyPalette.light), ("dark", ListyPalette.dark)]
+
+    private func assertContrast(_ pick: (ColorScheme) -> PaletteColor, atLeast floor: Double, _ name: String,
+                                on surfaces: ((ColorScheme) -> [PaletteColor])? = nil,
+                                file: StaticString = #filePath, line: UInt = #line) {
+        for (schemeName, scheme) in schemes {
+            for (i, bg) in (surfaces?(scheme) ?? scheme.textSurfaces).enumerated() {
+                let ratio = PaletteColor.contrastRatio(pick(scheme), bg)
+                XCTAssertGreaterThanOrEqual(ratio, floor, "\(schemeName) \(name) on surface \(i): \(ratio)",
+                                            file: file, line: line)
+            }
         }
     }
 
     func testSurfacesAreOpaque() {
-        for s in ListyPalette.textSurfaces { XCTAssertEqual(s.alpha, 1) }
+        for (_, scheme) in schemes { for s in scheme.textSurfaces { XCTAssertEqual(s.alpha, 1) } }
     }
 
-    func testNoteTextClearsAA() {
-        assertContrast(ListyPalette.paper, on: ListyPalette.textSurfaces, atLeast: 4.5, "paper")
-    }
-
-    func testDimTextClearsAA() {
-        assertContrast(ListyPalette.paperDim, on: ListyPalette.textSurfaces, atLeast: 4.5, "paperDim")
-    }
-
-    func testPlaceholderClearsAA() {
-        assertContrast(ListyPalette.placeholder, on: ListyPalette.textSurfaces, atLeast: 4.5, "placeholder")
-    }
-
-    func testHighlighterAsTextClearsAA() {
-        assertContrast(ListyPalette.highlighter, on: ListyPalette.textSurfaces, atLeast: 4.5, "highlighter")
-    }
+    func testTextClearsAA() { assertContrast(\.text, atLeast: 4.5, "text") }
+    func testDimTextClearsAA() { assertContrast(\.textDim, atLeast: 4.5, "textDim") }
+    func testPlaceholderClearsAA() { assertContrast(\.placeholder, atLeast: 4.5, "placeholder") }
 
     func testTextOnHighlighterClearsAA() {
-        assertContrast(ListyPalette.onHighlighter, on: [ListyPalette.highlighter], atLeast: 4.5, "onHighlighter")
+        assertContrast(\.onHighlighter, atLeast: 4.5, "onHighlighter", on: { [$0.highlighter] })
     }
 
     func testGlyphsClearNonTextContrast() {
-        assertContrast(ListyPalette.glyph, on: ListyPalette.textSurfaces, atLeast: 3, "glyph")
-        assertContrast(ListyPalette.coral, on: ListyPalette.textSurfaces, atLeast: 3, "coral")
+        assertContrast(\.glyph, atLeast: 3, "glyph")
+        assertContrast(\.danger, atLeast: 3, "danger")
+    }
+
+    func testSchemeFollowsChoice() {
+        XCTAssertEqual(ListyPalette.scheme(for: .light, systemIsDark: true), ListyPalette.light)
+        XCTAssertEqual(ListyPalette.scheme(for: .dark, systemIsDark: false), ListyPalette.dark)
+        XCTAssertEqual(ListyPalette.scheme(for: .system, systemIsDark: true), ListyPalette.dark)
+        XCTAssertEqual(ListyPalette.scheme(for: .system, systemIsDark: false), ListyPalette.light)
     }
 
     func testContrastMathMatchesKnownValues() {
         XCTAssertEqual(PaletteColor.contrastRatio(.white, PaletteColor(0, 0, 0)), 21, accuracy: 0.01)
         XCTAssertEqual(PaletteColor.contrastRatio(.white, .white), 1, accuracy: 0.001)
-    }
-
-    func testFieldIsWhiteOverInk() {
-        let f = ListyPalette.field
-        XCTAssertGreaterThan(f.relativeLuminance, ListyPalette.ink.relativeLuminance)
     }
 }

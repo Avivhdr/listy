@@ -23,6 +23,8 @@ struct PersistedState: Equatable {
     var quickAddHotKey: KeyCombo = .quickAddDefault
     /// Check-off and list-emptied sounds.
     var soundsEnabled: Bool = true
+    /// Light, dark, or follow macOS.
+    var appearance: AppearanceMode = .system
     /// Set once Listy has registered itself to launch at login on first run. After that the
     /// system's login item setting is the source of truth, so turning it off in System Settings
     /// sticks.
@@ -67,7 +69,7 @@ struct PersistedState: Equatable {
 extension PersistedState: Codable {
     enum CodingKeys: String, CodingKey {
         case lists, activeListID, draft, openListHotKey, quickAddHotKey, soundsEnabled
-        case didSetUpLaunchAtLogin
+        case appearance, didSetUpLaunchAtLogin
     }
 
     // Tolerant: a missing or wrong-typed field falls back to its default rather than failing the
@@ -81,6 +83,7 @@ extension PersistedState: Codable {
         openListHotKey = (try? c.decode(KeyCombo.self, forKey: .openListHotKey)) ?? d.openListHotKey
         quickAddHotKey = (try? c.decode(KeyCombo.self, forKey: .quickAddHotKey)) ?? d.quickAddHotKey
         soundsEnabled = (try? c.decode(Bool.self, forKey: .soundsEnabled)) ?? d.soundsEnabled
+        appearance = (try? c.decode(AppearanceMode.self, forKey: .appearance)) ?? d.appearance
         didSetUpLaunchAtLogin = (try? c.decode(Bool.self, forKey: .didSetUpLaunchAtLogin))
             ?? d.didSetUpLaunchAtLogin
     }

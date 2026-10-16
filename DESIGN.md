@@ -2,51 +2,67 @@
 name: Listy
 description: A quick list you summon from anywhere, jot into, and dismiss.
 colors:
-  ink: "#1F2027"
-  ink-deep: "#15161B"
-  field: "#2F3036"
-  row-selected: "#2A2B31"
-  paper: "#F5F1E8"
-  paper-dim: "#B9B5AC"
-  placeholder: "#A29F98"
-  glyph: "#8A877F"
-  highlighter: "#FFD23F"
-  coral: "#FF8C7A"
+  light:
+    surface-top: "#F7F2E4"
+    surface-bottom: "#EEE7D5"
+    field: "#EAE5D8"
+    row-selected: "#ECE7DA"
+    text: "#1E1B16"
+    text-dim: "#5C5548"
+    placeholder: "#6B6457"
+    glyph: "#7A7264"
+    danger: "#B8402E"
+    highlighter: "#FFD23F"
+    on-highlighter: "#1E1B16"
+  dark:
+    surface-top: "#1F2027"
+    surface-bottom: "#15161B"
+    field: "#2F3036"
+    row-selected: "#2A2B31"
+    text: "#F5F1E8"
+    text-dim: "#B9B5AC"
+    placeholder: "#A29F98"
+    glyph: "#8A877F"
+    danger: "#FF8C7A"
+    highlighter: "#FFD23F"
+    on-highlighter: "#15161B"
 typography:
   capture:
-    fontFamily: "SF Pro Rounded (system-ui rounded)"
-    fontSize: "20px"
-    fontWeight: 500
+    fontFamily: "New York (system serif)"
+    fontSize: "22px"
+    fontWeight: 400
   note:
     fontFamily: "SF Pro Text (system-ui)"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.35
   tab:
-    fontFamily: "SF Pro Rounded (system-ui rounded)"
+    fontFamily: "SF Pro Text (system-ui)"
     fontSize: "12px"
     fontWeight: 600
   caption:
-    fontFamily: "SF Pro Rounded (system-ui rounded)"
+    fontFamily: "SF Pro Text (system-ui)"
     fontSize: "11px"
     fontWeight: 500
 rounded:
-  panel: "18px"
-  field: "11px"
-  row: "8px"
+  panel: "16px"
+  row: "7px"
   tab: "capsule"
 spacing:
-  panel-inset: "14px"
-  section-gap: "12px"
-  row-gap: "2px"
+  panel-inset: "18px"
+  field-to-tabs: "14px"
+  tabs-to-list: "10px"
+  row-gap: "1px"
   row-inset: "8px"
 motion:
-  summon: "180ms ease-out; fade in, scale 0.97 to 1, drop 6px"
-  dismiss: "120ms ease-in; fade out"
-  row-in: "220ms ease-out; height from 0, fade in"
-  check-sweep: "260ms ease-in-out; highlighter band left to right"
-  check-hold: "200ms"
-  row-out: "200ms ease-in; fade and collapse"
+  easing: "ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)"
+  summon: "200ms; fade in, scale 0.97 to 1, drop 8px"
+  dismiss: "140ms; fade out, rise 4px"
+  row-in: "240ms; slide down 10px from under the field, fade in"
+  check-sweep: "280ms; highlighter band left to right, slightly uneven each time"
+  check-hold: "220ms"
+  row-out: "180ms; fade, slide left 12px"
+  undo-wash: "600ms; highlighter wash fades out"
   reduced: "120ms fade for every transition above"
 ---
 
@@ -54,87 +70,97 @@ motion:
 
 ## Overview
 
-Listy is a dark ink card with paper-coloured text and one bright highlighter yellow. The card is
-opaque. It floats over any app and any wallpaper, and its legibility can't depend on what's
-behind it. Yellow is for the things you act on: the caret, the active list, the check, and the
-swipe that crosses a finished note out. Everything else is ink and paper.
+Listy looks like an index card. In light mode it's warm off-white paper with ink text, and in dark
+mode the same card is near-black ink with paper-coloured text. The user picks Light, Dark, or Match
+System in Settings, and Match System is the default.
 
-The capture field is large (20pt rounded) because typing into it is the main thing the app is
-for. The list below it is quieter: 14pt text, controls hidden until you hover.
+Either way the card is opaque. It floats over any app and wallpaper, and its legibility can't
+depend on what's behind it.
+
+The one colour is a highlighter yellow, and it is only ever a fill behind text, the way a real
+highlighter works. It marks the active list's tab, sweeps across a note when you check it off,
+shows where a dragged note will land, and washes over a note that comes back with ⌘Z. Nothing is
+ever written in yellow.
+
+The capture field is large and set in New York, the macOS serif. Typing into it is the main thing
+the app is for, so it is the biggest thing on the card. Below a hairline rule, the tabs and the list
+are small and quiet, in SF Pro, with each row's controls hidden until you hover.
 
 ## Colors
 
-All text colors clear WCAG AA (4.5:1) against `ink`, `ink-deep`, `field` and `row-selected`.
-`Tests/ListyTests/ListyPaletteTests.swift` enforces this. Change a color only with those tests
-green.
+All text colors clear WCAG AA (4.5:1) against every surface in their scheme: both gradient ends,
+the field, and the selected row. `Tests/ListyTests/ListyPaletteTests.swift` checks both schemes.
+Change a color only with those tests green, and update this frontmatter to match.
 
-- `ink` to `ink-deep`: the panel surface, a top-to-bottom gradient. Opaque.
-- `field`: the capture field and the inline editor, white at 7% over `ink`.
-- `row-selected`: the keyboard-selected row, and a hovered row.
-- `paper`: note text and typed text.
-- `paper-dim`: idle tab labels, the quick-add target label, empty-state text.
-- `placeholder`: field placeholder.
+- `surface-top` to `surface-bottom`: the card, a top-to-bottom gradient. Opaque.
+- `field`: the inline editor's fill. The capture field has no fill. It sits on the card above
+  a hairline rule.
+- `row-selected`: a hovered or keyboard-selected row.
+- `text`: note text, typed text, the active tab's label.
+- `text-dim`: idle tab labels, captions, empty-state text.
+- `placeholder`: capture field placeholder.
 - `glyph`: the gripper and idle row controls. Non-text, needs 3:1.
-- `highlighter`: the caret, the active tab fill (with `ink-deep` text), the check control on hover,
-  the check-off swipe, and the drop line while dragging.
-- `coral`: the delete control on hover. Never used for text.
-
-There is one appearance. The card stays dark in light mode, the way Spotlight's panel keeps its
-own surface.
+- `danger`: the delete control on hover. Never text.
+- `highlighter`: fill only, as above. Text on it uses `on-highlighter`.
 
 ## Components
 
 ### Panel
 
-A borderless, non-activating panel, `panel` radius, with a soft shadow. Top to bottom: capture
-field, tab strip, list. In quick-add mode only the capture field and a caption showing the target
-list are present.
+A borderless, non-activating panel with `panel` radius, a hairline rim, and a soft shadow. Top to
+bottom: the capture field, a hairline rule, the tab strip, the list. In quick-add mode, only the
+capture field and a caption naming the target list are shown.
 
 ### Capture field
 
-44pt tall, `field` fill, `capture` type, highlighter caret. Placeholder: "Add to <list name>".
+No box. New York 22pt on the card, with the placeholder "Add to <list name>". A hairline rule runs
+under it across the card.
 
 ### Tab strip
 
-Capsule tabs in `tab` type. The active tab is filled `highlighter` with `ink-deep` text, and idle
-tabs are `paper-dim` text on no fill. An optional emoji accent sits before the name. A ghost "+"
-is pinned at the trailing end. While a note is dragged over an idle tab, that tab gets a
-highlighter outline.
+Capsule tabs in `tab` type. The active tab gets a highlighter fill with `on-highlighter` text, and
+idle tabs are `text-dim` with no fill. An optional emoji accent sits before the name. A small "+" is
+pinned at the trailing end. While a note is dragged over an idle tab, that tab gets a highlighter
+outline.
 
 ### Row
 
-Gripper, note text, then check, edit and delete on hover. `row` radius. Hover and keyboard
-selection both use `row-selected`. Text wraps. The controls stay on the first line.
+Gripper, note text, then check, edit, and delete on hover. `row` radius. Hover and keyboard
+selection both use `row-selected`. Text wraps, and the controls stay on the first line.
 
 ### Empty list
 
-A short `paper-dim` line in the list area. When check-off empties a list, the line appears with a
-highlighter underline swipe and the "list emptied" sound.
+A short `text-dim` line in the list area that teaches the next step: "Nothing here yet. Type above
+and press Return." When a check-off empties the list, it reads "All clear." instead, with a
+highlighter swipe under it and the list-emptied sound.
 
 ## Motion
 
-Motion shows where a note came from and where it went. It never delays input: keystrokes typed
-during an animation still land.
+The hero moment is the check-off: a highlighter band sweeps across the note, the text gets struck
+through, and the row slides out. The band's edges are slightly uneven and differ a little every
+time, like a real pen stroke, so it doesn't feel canned on the hundredth check.
 
-- Summon: fade in, scale up from 0.97, drop 6pt into place.
-- Dismiss: quick fade out.
-- New note: the row opens from zero height under the field and fades in.
-- Check off: a highlighter band sweeps left to right behind the text, the text turns `ink-deep`
-  and gets struck through, holds for a moment, then the row fades and collapses.
-- Delete: the row fades and collapses, no swipe.
-- Undo: the row comes back with a brief highlighter wash that fades out.
+Everything else is quieter and exists to show where things came from and went:
+
+- Summon: fade in, scale up from 0.97, drop 8pt into place.
+- Dismiss: fade out and rise 4pt, faster than the summon.
+- New note: the row slides down from under the field and fades in.
+- Delete: the row fades and slides left. No swipe.
+- Undo: the row comes back with a highlighter wash that fades out.
 - Panel height changes animate with the row that caused them.
 
-With Reduce Motion on, every one of these becomes a 120ms fade.
+Motion never delays input. Keystrokes during an animation still land, and the panel is ready to
+type into from its first frame. Easing is ease-out-quart throughout, with no bounce or overshoot.
+With Reduce Motion on, every transition becomes a 120ms fade.
 
 ## Sound
 
-Two soft system sounds, both off when Settings turns sounds off: one on check-off, a different
-one when check-off empties a list.
+Two quiet system sounds: one on check-off, a different one when check-off empties a list. Both are
+off when Settings turns sounds off.
 
 ## Don'ts
 
-- Don't use yellow for decoration. If it's yellow, it's something you can act on, or a reward.
+- Don't write text in yellow. Yellow is a fill.
 - Don't add a second accent color.
-- Don't make the panel translucent.
+- Don't make the card translucent.
 - Don't let a reward animation block typing or outlast a second.

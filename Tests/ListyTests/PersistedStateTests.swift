@@ -21,6 +21,12 @@ final class PersistedStateTests: XCTestCase {
         XCTAssertEqual(state.openListHotKey, .openListDefault)
     }
 
+    func testAppearanceDefaultsToSystemAndRoundTrips() throws {
+        XCTAssertEqual(PersistedState.default.appearance, .system)
+        XCTAssertEqual(try decode(#"{"appearance":"dark"}"#).appearance, .dark)
+        XCTAssertEqual(try decode(#"{"appearance":"sepia"}"#).appearance, .system)
+    }
+
     func testRoundTrip() throws {
         let state = PersistedState(
             lists: [PersistedNoteList(id: "A", name: "Inbox", accent: nil, notes: [Note(id: "n", text: "x")])],

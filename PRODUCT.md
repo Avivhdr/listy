@@ -93,8 +93,9 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
 - Left-click on the menu bar icon toggles the panel. Right-click or ⌃-click shows a menu with
   Open List, Settings, and Quit. Check for Updates joins it once distribution is set up.
 - Launch at login is on by default and can be turned off in Settings.
-- Settings has both shortcuts (each with a recorder), launch at login, and sounds on or off. If a
-  shortcut can't be registered because another app holds it, Settings says so.
+- Settings has both shortcuts (each with a recorder), launch at login, sounds on or off, and
+  appearance (Light, Dark, or Match System, which is the default). If a shortcut can't be
+  registered because another app holds it, Settings says so.
 
 ### Focus Pill
 
@@ -119,7 +120,8 @@ whether Listy reuses Focus Pill's team and Sparkle signing key or gets its own k
 Quick, crisp, a little playful. Listy should feel like grabbing a good pen: there the instant you
 reach for it, and gone when you put it down.
 
-It has its own identity, separate from Focus Pill's ember stone. Delight is allowed and wanted,
+It has its own identity, separate from Focus Pill's ember stone: an index card, paper in light
+mode and ink in dark mode, with a highlighter yellow as its only colour. Delight is allowed and wanted,
 in proportion: considered motion on every state change, and small rewards for finishing things
 (a highlighter swipe and a soft sound on check-off, a distinct beat when a list is emptied). No
 streaks, counters, points or confetti. A reward lasts under a second and never blocks the next
@@ -131,8 +133,8 @@ keystroke.
    The panel is ready to type into the moment it appears, and closing never asks a question.
 2. **Never lose a thought.** Drafts survive closing. Deleted notes come back with ⌘Z. A deleted
    list hands its notes to a neighbour.
-3. **Legible over anything.** The panel carries its own opaque surface, and every text color
-   clears WCAG AA against it. Tests enforce this.
+3. **Legible over anything.** The panel carries its own opaque surface, and every text color in
+   both the light and dark schemes clears WCAG AA against it. Tests enforce this.
 4. **Motion explains, rewards punctuate.** Animation shows where things came from and went. The
    small rewards mark finishing something. Under Reduce Motion everything becomes a plain fade.
 5. **Keyboard first, mouse welcome.** Everything in the loop works without the mouse, and
