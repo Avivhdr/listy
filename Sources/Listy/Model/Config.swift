@@ -7,4 +7,6 @@ enum Config {
     static let maxLists = 20
     /// The name of the list a fresh install starts with.
     static let defaultListName = "Inbox"
+    /// The name a list gets from "+", before the user renames it (the tab opens for renaming).
+    static let newListName = "New list"
 }
