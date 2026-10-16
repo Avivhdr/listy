@@ -32,13 +32,17 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
 
 ### Placement
 
-- The panel opens centred horizontally on the screen the mouse is on. Its top edge sits at a fixed
-  height in the upper third, like Spotlight, so the capture field is in the same place every time.
+- Until you move it, the panel opens centred horizontally on the screen the mouse is on. Its top
+  edge sits at a fixed height in the upper third, like Spotlight, so the capture field is in the same place every time.
   The list grows downward from there.
 - Width follows the longest note in the active list, between 420 and 840pt, and grows evenly
   around the centre line. A note longer than that wraps.
 - The list grows to about half the screen height before it scrolls.
-- No dragging the panel in v1.
+- Drag the card by its background (the padding, or the space around the tabs) to move it. Listy
+  remembers where you dropped it, across relaunches, and opens there from then on, on that screen.
+  Width still grows evenly around the centre line and the list still grows downward from the top
+  edge. The panel always ends up fully on screen, and if its screen is unplugged it goes back to
+  the default spot on the mouse's screen.
 
 ### Behaviour once open
 

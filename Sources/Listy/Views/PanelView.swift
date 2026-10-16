@@ -45,6 +45,9 @@ final class PanelView: NSView {
     /// window shrinks to fit).
     var onWillResize: ((CGSize) -> Void)?
     var onDidResize: ((CGSize) -> Void)?
+    /// A press on the card's background (padding, caption, the space around the tabs), which
+    /// drags the panel.
+    var onBackgroundMouseDown: ((NSEvent) -> Void)?
 
     // MARK: - State
 
@@ -506,6 +509,12 @@ final class PanelView: NSView {
     private var selectedRow: NoteRowView? {
         guard case .row(let i) = selection, i < orderedRows.count else { return nil }
         return orderedRows[i]
+    }
+
+    /// Rows, tabs and the field take their own presses. Anything that reaches the card itself
+    /// landed on its background.
+    override func mouseDown(with event: NSEvent) {
+        onBackgroundMouseDown?(event)
     }
 
     /// Keys while a row is selected (the field handles its own).

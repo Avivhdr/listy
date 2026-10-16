@@ -75,6 +75,7 @@ final class DebugHooks {
                 "openListTaken: \(app?.openListTaken ?? false) quickAddTaken: \(app?.quickAddTaken ?? false)",
                 "lists: \(controller.debugNotebook.lists.map { "\($0.name)(\($0.count))" })",
                 "active: \(controller.debugNotebook.activeList.name) draft: \(controller.state.draft)",
+                "card: \(controller.window.cardScreenFrame) saved: \(controller.state.panelTopCentre.map { "\($0)" } ?? "none")",
             ]
             try? lines.joined(separator: "\n").write(toFile: arg.isEmpty ? "/tmp/listy-status.txt" : arg,
                                                      atomically: true, encoding: .utf8)

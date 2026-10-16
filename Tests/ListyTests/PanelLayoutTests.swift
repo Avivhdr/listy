@@ -38,4 +38,59 @@ final class PanelLayoutTests: XCTestCase {
     func testMaxListHeightIsHalfTheVisibleHeight() {
         XCTAssertEqual(PanelLayout.maxListHeight(visible: visible), 400)
     }
+
+    // MARK: - A remembered position
+
+    func testRememberedTopCentreIsWhereTheTopEdgeSits() {
+        let f = PanelLayout.frame(size: CGSize(width: 420, height: 200), visible: visible,
+                                  topCentre: CGPoint(x: 300, y: 500))
+        XCTAssertEqual(PanelLayout.topCentre(of: f), CGPoint(x: 300, y: 500))
+    }
+
+    func testRememberedPositionGrowsAroundTheSameCentreLine() {
+        let anchor = CGPoint(x: 400, y: 600)
+        let narrow = PanelLayout.frame(size: CGSize(width: 420, height: 100), visible: visible, topCentre: anchor)
+        let wide = PanelLayout.frame(size: CGSize(width: 600, height: 300), visible: visible, topCentre: anchor)
+        XCTAssertEqual(narrow.midX, wide.midX)
+        XCTAssertEqual(narrow.maxY, wide.maxY)
+    }
+
+    func testHangingOffASideIsPushedBackOnScreen() {
+        let size = CGSize(width: 420, height: 200)
+        let right = PanelLayout.frame(size: size, visible: visible, topCentre: CGPoint(x: 950, y: 600))
+        let left = PanelLayout.frame(size: size, visible: visible, topCentre: CGPoint(x: 20, y: 600))
+        XCTAssertEqual(right.maxX, 1000)
+        XCTAssertEqual(left.minX, 0)
+    }
+
+    func testDraggedLowItMovesUpToFitTheList() {
+        let f = PanelLayout.frame(size: CGSize(width: 420, height: 300), visible: visible,
+                                  topCentre: CGPoint(x: 500, y: 100))
+        XCTAssertEqual(f.minY, 0)
+        XCTAssertEqual(f.maxY, 300)
+    }
+
+    func testDraggedAboveTheVisibleAreaComesBackDown() {
+        let f = PanelLayout.frame(size: CGSize(width: 420, height: 200), visible: visible,
+                                  topCentre: CGPoint(x: 500, y: 900))
+        XCTAssertEqual(f.maxY, 800)
+    }
+
+    func testWiderThanScreenKeepsTheLeadingEdgeOnScreen() {
+        let f = PanelLayout.frame(size: CGSize(width: 1200, height: 200), visible: visible,
+                                  topCentre: CGPoint(x: 500, y: 600))
+        XCTAssertEqual(f.minX, 0)
+    }
+
+    func testScreenIndexCountsEdgesAsOnScreen() {
+        let screens = [CGRect(x: 0, y: 0, width: 1000, height: 800),
+                       CGRect(x: 1000, y: 0, width: 1600, height: 900)]
+        XCTAssertEqual(PanelLayout.screenIndex(containing: CGPoint(x: 1800, y: 900), in: screens), 1)
+        XCTAssertEqual(PanelLayout.screenIndex(containing: CGPoint(x: 500, y: 400), in: screens), 0)
+    }
+
+    func testScreenIndexIsNilOffEveryScreen() {
+        let screens = [CGRect(x: 0, y: 0, width: 1000, height: 800)]
+        XCTAssertNil(PanelLayout.screenIndex(containing: CGPoint(x: -400, y: 400), in: screens))
+    }
 }

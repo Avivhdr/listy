@@ -38,6 +38,11 @@ final class ListController {
         wireIntents()
         applyTheme()
         window.card.draft = state.draft
+        window.topCentre = state.panelTopCentre
+        window.onMove = { [weak self] point in
+            self?.state.panelTopCentre = point
+            self?.persist()
+        }
         window.card.render(notebook, animated: false)
         persist()
 

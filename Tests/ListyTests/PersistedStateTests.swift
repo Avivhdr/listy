@@ -32,12 +32,23 @@ final class PersistedStateTests: XCTestCase {
             lists: [PersistedNoteList(id: "A", name: "Inbox", accent: nil, notes: [Note(id: "n", text: "x")])],
             activeListID: "A", draft: "  spaced ", openListHotKey: .openListDefault,
             quickAddHotKey: KeyCombo(keyCode: 1, modifiers: [.command, .option], keyGlyph: "S"),
-            soundsEnabled: false, didSetUpLaunchAtLogin: true)
+            soundsEnabled: false, didSetUpLaunchAtLogin: true, panelTopCentre: CGPoint(x: 640, y: 812))
         let data = try JSONEncoder().encode(state)
         XCTAssertEqual(try JSONDecoder().decode(PersistedState.self, from: data), state)
     }
 
+    func testPanelPositionDefaultsToUnmovedAndToleratesJunk() throws {
+        XCTAssertNil(PersistedState.default.panelTopCentre)
+        XCTAssertEqual(try decode(#"{"panelTopCentre":[120,700]}"#).panelTopCentre, CGPoint(x: 120, y: 700))
+        XCTAssertNil(try decode(#"{"panelTopCentre":"top"}"#).panelTopCentre)
+    }
+
     // MARK: - normalized
+
+    func testNonFinitePanelPositionIsForgotten() {
+        let n = PersistedState(panelTopCentre: CGPoint(x: CGFloat.nan, y: 10)).normalized()
+        XCTAssertNil(n.panelTopCentre)
+    }
 
     func testDraftKeepsSpacesButNotNewlines() {
         XCTAssertEqual(PersistedState(draft: " a\nb ").normalized().draft, " a b ")

@@ -11,6 +11,9 @@ import Cocoa
 // The window is the card plus a transparent margin for the card's shadow. When the card grows, the
 // window grows first; when it shrinks, the window follows once the animation is done. The card's
 // top edge stays put on screen (see PanelLayout), so a longer list extends downward.
+//
+// Dragging the card's background moves the panel. Where it was dropped is reported through
+// `onMove` and handed back as `topCentre`, so it opens there next time.
 
 final class PanelWindow: NSPanel {
 
@@ -19,6 +22,10 @@ final class PanelWindow: NSPanel {
     private let root = FlippedView()
     private var visibleFrame: CGRect = NSScreen.main?.visibleFrame ?? .zero
     private(set) var isDismissing = false
+    /// Where the card's top edge is centred, once the user has dragged it. `nil` is the default spot.
+    var topCentre: CGPoint?
+    /// The user dropped the panel somewhere new. Reports the card's top-centre point.
+    var onMove: ((CGPoint) -> Void)?
 
     init() {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 480, height: 300),
@@ -32,6 +39,7 @@ final class PanelWindow: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = false
+        // Moved by hand in drag(), only from the card's background.
         isMovable = false
         isReleasedWhenClosed = false
         animationBehavior = .none
@@ -59,6 +67,7 @@ final class PanelWindow: NSPanel {
 
         card.onWillResize = { [weak self] size in self?.fitWindow(to: size) }
         card.onDidResize = { [weak self] size in self?.fitWindow(to: size) }
+        card.onBackgroundMouseDown = { [weak self] _ in self?.drag() }
     }
 
     override var canBecomeKey: Bool { true }
@@ -81,27 +90,64 @@ final class PanelWindow: NSPanel {
     // MARK: - Placement
 
     /// Size the window around a card of `size`, top edge fixed per PanelLayout.
-    private func fitWindow(to size: CGSize) {
-        let cardFrame = PanelLayout.frame(size: size, visible: visibleFrame)
+    private func fitWindow(to size: CGSize, animate: Bool = false) {
+        let cardFrame = PanelLayout.frame(size: size, visible: visibleFrame, topCentre: topCentre)
         let m = Metrics.shadowMargin
         let frame = cardFrame.insetBy(dx: -m, dy: -m)
-        if frame != self.frame { setFrame(frame, display: true) }
+        if frame != self.frame { setFrame(frame, display: true, animate: animate && !Motion.reduced) }
     }
 
-    /// Pick the screen the mouse is on.
-    private func adoptScreenUnderMouse() {
+    /// Pick the screen the panel was last dropped on. If it was never moved, or that screen is
+    /// gone, use the screen the mouse is on and forget the old spot.
+    private func adoptScreen() {
+        let screens = NSScreen.screens
+        if let point = topCentre,
+           let i = PanelLayout.screenIndex(containing: point, in: screens.map(\.frame)) {
+            adopt(screens[i])
+            return
+        }
+        topCentre = nil
         let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
+        adopt(screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main)
+    }
+
+    private func adopt(_ screen: NSScreen?) {
         visibleFrame = screen?.visibleFrame ?? visibleFrame
         card.maxListHeight = PanelLayout.maxListHeight(visible: visibleFrame)
     }
 
+    // MARK: - Dragging
+
+    /// Follow the mouse until it's released, then settle the card fully inside the screen it was
+    /// dropped on and report where it ended up. A click without movement does nothing.
+    private func drag() {
+        let start = NSEvent.mouseLocation
+        let origin = frame.origin
+        var moved = false
+        while let event = nextEvent(matching: [.leftMouseDragged, .leftMouseUp]), event.type == .leftMouseDragged {
+            let mouse = NSEvent.mouseLocation
+            setFrameOrigin(NSPoint(x: origin.x + mouse.x - start.x, y: origin.y + mouse.y - start.y))
+            moved = true
+        }
+        guard moved else { return }
+        let dropped = PanelLayout.topCentre(of: cardScreenFrame)
+        let screens = NSScreen.screens
+        // Dropped in a gap between displays: settle on the screen it came from.
+        if let i = PanelLayout.screenIndex(containing: dropped, in: screens.map(\.frame)) { adopt(screens[i]) }
+        let settled = PanelLayout.topCentre(of: PanelLayout.frame(size: card.bounds.size, visible: visibleFrame,
+                                                                  topCentre: dropped))
+        topCentre = settled
+        fitWindow(to: card.bounds.size, animate: true)
+        onMove?(settled)
+    }
+
     // MARK: - Summon and dismiss
 
-    /// Show on the mouse's screen and take key focus without activating the app.
+    /// Show where it was last dropped (or on the mouse's screen) and take key focus without
+    /// activating the app.
     func present() {
         isDismissing = false
-        adoptScreenUnderMouse()
+        adoptScreen()
         let size = card.targetSize()
         fitWindow(to: size)
         root.layoutSubtreeIfNeeded()

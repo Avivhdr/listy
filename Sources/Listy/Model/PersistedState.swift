@@ -5,7 +5,7 @@ import Foundation
 // =============================================
 //
 // Everything Listy keeps across launches: the lists, which one is active, the capture field's
-// draft, the two global shortcuts, and the sound switch. A pure value type, so the whole
+// draft, the two global shortcuts, the sound switch, and where the panel was dragged to. A pure value type, so the whole
 // round-trip (encode, store, decode, normalize) runs in unit tests and a corrupt or hand-edited
 // store can never produce a broken panel.
 
@@ -29,6 +29,9 @@ struct PersistedState: Equatable {
     /// system's login item setting is the source of truth, so turning it off in System Settings
     /// sticks.
     var didSetUpLaunchAtLogin: Bool = false
+    /// The top-centre point of the card, in screen coordinates, after the user dragged it. `nil`
+    /// until then, which puts the panel at PanelLayout's default spot on the mouse's screen.
+    var panelTopCentre: CGPoint? = nil
 
     static let `default` = PersistedState()
 
@@ -39,6 +42,7 @@ struct PersistedState: Equatable {
         out.lists = notes.lists
         out.activeListID = notes.activeListID
         out.draft = draft.replacingOccurrences(of: "\n", with: " ")
+        if let p = panelTopCentre, !p.x.isFinite || !p.y.isFinite { out.panelTopCentre = nil }
         out.openListHotKey = PersistedState.normalizedHotKey(openListHotKey, fallback: .openListDefault)
         out.quickAddHotKey = PersistedState.normalizedHotKey(quickAddHotKey, fallback: .quickAddDefault)
         // Two shortcuts on one combo would make one of them dead. The list shortcut wins.
@@ -69,7 +73,7 @@ struct PersistedState: Equatable {
 extension PersistedState: Codable {
     enum CodingKeys: String, CodingKey {
         case lists, activeListID, draft, openListHotKey, quickAddHotKey, soundsEnabled
-        case appearance, didSetUpLaunchAtLogin
+        case appearance, didSetUpLaunchAtLogin, panelTopCentre
     }
 
     // Tolerant: a missing or wrong-typed field falls back to its default rather than failing the
@@ -86,5 +90,6 @@ extension PersistedState: Codable {
         appearance = (try? c.decode(AppearanceMode.self, forKey: .appearance)) ?? d.appearance
         didSetUpLaunchAtLogin = (try? c.decode(Bool.self, forKey: .didSetUpLaunchAtLogin))
             ?? d.didSetUpLaunchAtLogin
+        panelTopCentre = try? c.decode(CGPoint.self, forKey: .panelTopCentre)
     }
 }
