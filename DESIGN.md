@@ -29,7 +29,7 @@ colors:
 typography:
   capture:
     fontFamily: "New York (system serif)"
-    fontSize: "22px"
+    fontSize: "26px"
     fontWeight: 400
   note:
     fontFamily: "SF Pro Text (system-ui)"
@@ -113,7 +113,7 @@ capture field and a caption naming the target list are shown.
 
 ### Capture field
 
-No box. New York 22pt on the card, with the placeholder "Add to <list name>". A hairline rule runs
+No box. New York 26pt on the card, with the placeholder "Add to <list name>". A hairline rule runs
 under it across the card.
 
 ### Tab strip
