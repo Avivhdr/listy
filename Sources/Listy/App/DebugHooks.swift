@@ -61,6 +61,13 @@ final class DebugHooks {
         case "appearance":
             if let mode = AppearanceMode(rawValue: arg) { controller.update { $0.appearance = mode } }
         case "snapshot": snapshot(to: arg.isEmpty ? "/tmp/listy.png" : arg)
+        case "settingsSnapshot":
+            guard let view = (NSApp.delegate as? AppDelegate)?.debugSettingsView() else { return }
+            view.layoutSubtreeIfNeeded()
+            guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?
+                .write(to: URL(fileURLWithPath: arg.isEmpty ? "/tmp/listy-settings.png" : arg))
         case "status":
             let app = NSApp.delegate as? AppDelegate
             let lines = [

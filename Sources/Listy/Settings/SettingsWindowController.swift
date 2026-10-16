@@ -104,6 +104,9 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             grid.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -24),
         ])
         window?.contentView = content
+        // Size the window to the grid, so rows keep their natural spacing.
+        content.layoutSubtreeIfNeeded()
+        window?.setContentSize(content.fittingSize)
     }
 
     private func label(_ text: String) -> NSTextField {

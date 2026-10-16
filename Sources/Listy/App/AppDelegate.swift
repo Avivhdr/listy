@@ -149,6 +149,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func refreshSettings() { settings.render(settingsSnapshot) }
 
+    #if DEBUG
+    /// Render Settings off-screen for a debug snapshot, without showing or activating anything.
+    func debugSettingsView() -> NSView? {
+        settings.render(settingsSnapshot)
+        return settings.window?.contentView
+    }
+    #endif
+
     // MARK: - Launch at login
 
     /// On by default: the first run registers Listy as a login item. After that the system
