@@ -32,6 +32,37 @@ final class NoteListLayoutTests: XCTestCase {
         XCTAssertEqual(NoteListLayout.width(longestRowWidth: 900, minimum: 420, maximum: 100), 420)
     }
 
+    // MARK: - width with a draft
+
+    private func width(row: CGFloat = 0, draft: CGFloat) -> CGFloat {
+        NoteListLayout.width(longestRowWidth: row, draftWidth: draft, step: 48, minimum: 420, maximum: 840)
+    }
+
+    func testAShortDraftKeepsTheMinimum() {
+        XCTAssertEqual(width(draft: 300), 420)
+        XCTAssertEqual(width(draft: 420), 420)
+    }
+
+    func testALongDraftWidensInWholeSteps() {
+        XCTAssertEqual(width(draft: 421), 468)
+        XCTAssertEqual(width(draft: 468), 468)
+        XCTAssertEqual(width(draft: 469), 516)
+    }
+
+    func testADraftStopsAtTheMaximum() {
+        XCTAssertEqual(width(draft: 5000), 840)
+        XCTAssertEqual(width(draft: 830), 840)
+    }
+
+    func testTheWiderOfDraftAndNotesWins() {
+        XCTAssertEqual(width(row: 700, draft: 500), 700)
+        XCTAssertEqual(width(row: 450, draft: 500), 516)
+    }
+
+    func testNoStepFollowsTheDraftExactly() {
+        XCTAssertEqual(NoteListLayout.width(longestRowWidth: 0, draftWidth: 433, step: 0, minimum: 420, maximum: 840), 433)
+    }
+
     // MARK: - height
 
     func testEmptyListHasNoHeight() {
