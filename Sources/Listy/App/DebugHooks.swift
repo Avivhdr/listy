@@ -10,7 +10,7 @@ import Cocoa
 // named "com.avivhadar.Listy.debug" with the command as the object, and go through the same code
 // paths as the shortcuts and keys:
 //
-//   toggle | quick | close | type:<text> | enter | down | key:<space|return|delete|up|down|esc>
+//   toggle | quick | close | type:<text> | keys:<text> (one key event per character) | enter | down | key:<space|return|delete|up|down|esc>
 //   check:<row> | delete:<row> | undo | nextList | addList | appearance:<system|light|dark>
 //   snapshot:<path.png>  (renders the card to a PNG) | status:<path.txt>
 //
@@ -46,6 +46,7 @@ final class DebugHooks {
         case "type":
             card.focusCaptureField()
             (card.window?.firstResponder as? NSTextView)?.insertText(arg, replacementRange: NSRange(location: NSNotFound, length: 0))
+        case "keys": for ch in arg { key(0, String(ch)) }
         case "enter": key(36, "\r")
         case "down": key(125, "\u{F701}")
         case "key":

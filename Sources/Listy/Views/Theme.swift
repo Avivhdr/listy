@@ -44,6 +44,8 @@ struct Theme {
 enum Metrics {
     static let cardMinWidth: CGFloat = 420
     static let cardMaxWidth: CGFloat = 840
+    /// A long draft widens the card in jumps of this much, not per letter.
+    static let draftWidthStep: CGFloat = 48
     static let cornerRadius: CGFloat = 16
     static let inset: CGFloat = 18
     static let captureHeight: CGFloat = 52

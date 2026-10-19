@@ -4,7 +4,8 @@ import CoreGraphics
 // NoteListLayout
 // =============================================
 //
-// Pure geometry for the panel's list of notes: how wide the panel gets, how tall the list is, and
+// Pure geometry for the panel's list of notes: how wide the panel gets (for its notes and the draft
+// being typed), how tall the list is, and
 // where a dragged note lands. Rows are variable height (a note too long for one line wraps rather
 // than widen the panel), so every function here takes the actual row heights
 // instead of one shared row height. Pointer Y is measured from the top of the list and increases
@@ -18,6 +19,17 @@ enum NoteListLayout {
     static func width(longestRowWidth: CGFloat, minimum: CGFloat, maximum: CGFloat) -> CGFloat {
         let ceiling = max(minimum, maximum)
         return min(max(longestRowWidth, minimum), ceiling)
+    }
+
+    /// Panel width that fits both the longest note (`longestRowWidth`) and the capture field's
+    /// draft (`draftWidth`), clamped into `minimum...maximum`. Past the minimum, the draft's need is
+    /// rounded up to a whole `step`, so the panel widens in a few visible jumps while you type
+    /// rather than a nudge per letter. A draft past the maximum scrolls in the field.
+    static func width(longestRowWidth: CGFloat, draftWidth: CGFloat, step: CGFloat,
+                      minimum: CGFloat, maximum: CGFloat) -> CGFloat {
+        var draft = draftWidth
+        if step > 0, draft > minimum { draft = minimum + ((draft - minimum) / step).rounded(.up) * step }
+        return width(longestRowWidth: max(longestRowWidth, draft), minimum: minimum, maximum: maximum)
     }
 
     /// Height of `rowHeights` stacked with `gap` between them, capped at `maxHeight` (past which

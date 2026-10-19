@@ -35,8 +35,10 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
 - Until you move it, the panel opens centred horizontally on the screen the mouse is on. Its top
   edge sits at a fixed height in the upper third, like Spotlight, so the capture field is in the same place every time.
   The list grows downward from there.
-- Width follows the longest note in the active list, between 420 and 840pt, and grows evenly
-  around the centre line. A note longer than that wraps.
+- Width follows the longest note in the active list, or the text being typed if that is wider,
+  between 420 and 840pt, and grows evenly around the centre line. While typing it widens in 48pt
+  steps rather than per letter. A note longer than that wraps, and typing past 840pt scrolls the
+  field to keep the cursor in view.
 - The list grows to about half the screen height before it scrolls.
 - Drag the card by its background (the padding, or the space around the tabs) to move it. Listy
   remembers where you dropped it, across relaunches, and opens there from then on, on that screen.

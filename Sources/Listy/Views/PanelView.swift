@@ -469,9 +469,41 @@ final class PanelView: NSView {
         return NoteListLayout.height(rowHeights: rowHeights, gap: Metrics.rowGap, maxHeight: maxListHeight)
     }
 
-    /// The card's size for the current notebook and mode.
+    /// Card width the draft needs to show in full: its text, the field's side insets, and room
+    /// for the cell's padding and the caret.
+    private static func draftWidth(for text: String) -> CGFloat {
+        guard !text.isEmpty else { return 0 }
+        let textWidth = ceil((text as NSString).size(withAttributes: [.font: Theme.captureFont]).width)
+        return textWidth + (Metrics.inset - 2) + Metrics.inset + 16
+    }
+
+    /// The card's width: wide enough for the longest note and for the draft, within the bounds.
+    private func cardWidth() -> CGFloat {
+        let longest = notebook.activeList.notes.map { NoteRowView.fittingWidth(for: $0.text) }.max() ?? 0
+        return NoteListLayout.width(longestRowWidth: longest + 2 * Self.listSide,
+                                    draftWidth: Self.draftWidth(for: field.stringValue),
+                                    step: Metrics.draftWidthStep,
+                                    minimum: Metrics.cardMinWidth, maximum: Metrics.cardMaxWidth)
+    }
+
+    /// Widen or narrow the card as the draft grows or shrinks. Rows keep their wrap width while
+    /// you type, so the list doesn't reflow under you; the next render re-wraps them.
+    ///
+    /// The field must be at its new width before the field editor scrolls to the caret, hence the
+    /// layout pass here, and no animation: an animated resize animates the editor's scrolling too,
+    /// and past the widest card the caret then runs off the edge.
+    private func fitWidthToDraft() {
+        let target = targetSize()
+        guard target.width != widthConstraint.constant else { return }
+        onWillResize?(target)
+        widthConstraint.constant = target.width
+        superview?.layoutSubtreeIfNeeded()
+        onDidResize?(target)
+    }
+
+    /// The card's size for the current notebook, draft and mode.
     func targetSize() -> CGSize {
-        let width = Self.rowWidth(for: notebook.activeList) + 2 * Self.listSide
+        let width = cardWidth()
         switch mode {
         case .quickAdd:
             return CGSize(width: width, height: 10 + Metrics.captureHeight + Metrics.quickCaptionHeight + 10)
@@ -694,6 +726,7 @@ extension PanelView: NSTextFieldDelegate {
 
     func controlTextDidChange(_ obj: Notification) {
         onDraftChange?(field.stringValue)
+        fitWidthToDraft()
     }
 }
 
