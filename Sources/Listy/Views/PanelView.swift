@@ -40,6 +40,7 @@ final class PanelView: NSView {
     var onDeleteList: ((String) -> Void)?
     var onReorderList: ((String, Int) -> Void)?
     var onSetListAccent: ((String, String?) -> Void)?
+    var onCopyList: ((String) -> Void)?
 
     /// The card is about to animate to `size` (the window grows first), and has finished (the
     /// window shrinks to fit).
@@ -128,6 +129,7 @@ final class PanelView: NSView {
         tabs.onDelete = { [weak self] in self?.onDeleteList?($0) }
         tabs.onReorder = { [weak self] id, index in self?.onReorderList?(id, index) }
         tabs.onSetAccent = { [weak self] id, accent in self?.onSetListAccent?(id, accent) }
+        tabs.onCopy = { [weak self] in self?.onCopyList?($0) }
         addSubview(tabs)
 
         listStack.orientation = .vertical
@@ -278,7 +280,7 @@ final class PanelView: NSView {
         let previous = self.notebook
         self.notebook = notebook
         updatePlaceholder()
-        tabs.render(lists: notebook.lists.map { (id: $0.id, name: $0.name, accent: $0.accent) },
+        tabs.render(lists: notebook.lists.map { (id: $0.id, name: $0.name, accent: $0.accent, count: $0.count) },
                     activeListID: notebook.activeListID)
 
         let list = notebook.activeList

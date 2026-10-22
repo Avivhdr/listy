@@ -6,7 +6,7 @@ import Cocoa
 //
 // A horizontal strip of tabs, one per note list, with a round "+" pinned at the trailing end. The
 // active tab is lit; tapping a tab switches lists, double-clicking (or the right-click menu)
-// renames it, right-click also deletes or sets an emoji accent, and dragging a tab past the
+// renames it, right-click also copies its notes, deletes it or sets an emoji accent, and dragging a tab past the
 // activation distance reorders the strip. The strip scrolls horizontally when it has more tabs than
 // fit; the "+" sits outside the scroll so it is always reachable.
 //
@@ -25,6 +25,7 @@ final class ListTabsView: NSView {
     var onDelete: ((String) -> Void)?
     var onReorder: ((String, Int) -> Void)?
     var onSetAccent: ((String, String?) -> Void)?
+    var onCopy: ((String) -> Void)?
     var theme: Theme? { didSet { tabs.forEach { $0.theme = theme }; addButton.theme = theme } }
 
     /// The emoji choices offered in a tab's right-click menu. Deliberately a small, neutral set —
@@ -98,11 +99,12 @@ final class ListTabsView: NSView {
 
     /// Rebuild the strip from `lists`, lighting `activeListID`. Full rebuild — the list count is
     /// small, and it keeps rendering the single source of truth rather than diffing.
-    func render(lists: [(id: String, name: String, accent: String?)], activeListID: String) {
+    func render(lists: [(id: String, name: String, accent: String?, count: Int)], activeListID: String) {
         self.activeListID = activeListID
         tabsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for list in lists {
             let tab = ListTabView(id: list.id, name: list.name, accent: list.accent)
+            tab.noteCount = list.count
             tab.theme = theme
             tab.isActive = (list.id == activeListID)
             tab.onMouseDown = { [weak self] t, e in self?.tabPressed(t, event: e) }
@@ -190,6 +192,10 @@ final class ListTabsView: NSView {
     private func showMenu(for tab: ListTabView, event: NSEvent) {
         menuTab = tab
         let menu = NSMenu()
+        menu.autoenablesItems = false
+        let copy = menu.addItem(withTitle: "Copy Items", action: #selector(menuCopy), keyEquivalent: "")
+        copy.isEnabled = tab.noteCount > 0
+        menu.addItem(.separator())
         menu.addItem(withTitle: "Rename", action: #selector(menuRename), keyEquivalent: "")
         menu.addItem(withTitle: "Delete List", action: #selector(menuDelete), keyEquivalent: "")
         menu.addItem(.separator())
@@ -216,6 +222,7 @@ final class ListTabsView: NSView {
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: tab.bounds.maxY), in: tab)
     }
 
+    @objc private func menuCopy() { if let id = menuTab?.id { onCopy?(id) } }
     @objc private func menuRename() { menuTab?.beginRename() }
     @objc private func menuDelete() { if let id = menuTab?.id { onDelete?(id) } }
     @objc private func menuSetAccent(_ sender: NSMenuItem) {
@@ -239,6 +246,8 @@ final class ListTabView: NSView {
     let id: String
     private(set) var name: String
     private(set) var accent: String?
+    /// How many notes the list holds, so the right-click menu can grey out Copy Items when empty.
+    var noteCount = 0
 
     var isActive = false { didSet { refreshAppearance() } }
     var isDropTarget = false { didSet { refreshAppearance() } }

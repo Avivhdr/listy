@@ -94,4 +94,19 @@ final class NoteListTests: XCTestCase {
     func testCount() {
         XCTAssertEqual(list(["a", "b", "c"]).count, 3)
     }
+
+    // MARK: - Copy text
+
+    func testCopyTextIsOneBulletPerNoteInListOrder() {
+        XCTAssertEqual(list(["Buy milk", "Call Dana", "Ship it"]).copyText,
+                       "- Buy milk\n- Call Dana\n- Ship it")
+    }
+
+    func testCopyTextFollowsReorder() {
+        XCTAssertEqual(list(["a", "b"]).moving(id: "n1", before: 0).copyText, "- b\n- a")
+    }
+
+    func testCopyTextOfEmptyListIsEmpty() {
+        XCTAssertEqual(list([]).copyText, "")
+    }
 }

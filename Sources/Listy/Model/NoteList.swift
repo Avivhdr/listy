@@ -59,6 +59,14 @@ struct NoteList: Equatable {
         NoteList(id: id, name: name, accent: accent, lot: newLot)
     }
 
+    // MARK: - Sharing
+
+    /// The notes as plain text for the pasteboard, one "- " bullet per line in list order, so it
+    /// pastes as a list into a chat or a doc. Empty for an empty list.
+    var copyText: String {
+        notes.map { "- \($0.text)" }.joined(separator: "\n")
+    }
+
     // MARK: - Normalization
 
     private static func normalized(name: String) -> String {
