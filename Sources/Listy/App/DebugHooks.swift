@@ -11,7 +11,7 @@ import Cocoa
 // paths as the shortcuts and keys:
 //
 //   toggle | quick | close | type:<text> | keys:<text> (one key event per character) | enter | down | key:<space|return|delete|up|down|esc>
-//   check:<row> | delete:<row> | undo | nextList | addList | appearance:<system|light|dark>
+//   check:<row> | delete:<row> | undo | nextList | addList | copyList:<list index> | appearance:<system|light|dark>
 //   snapshot:<path.png>  (renders the card to a PNG) | status:<path.txt>
 //
 // Example:
@@ -59,6 +59,9 @@ final class DebugHooks {
         case "undo": card.onUndo?()
         case "nextList": card.onCycleList?(1)
         case "addList": card.onAddList?()
+        case "copyList":
+            let lists = controller.debugNotebook.lists
+            if let i = Int(arg), i < lists.count { card.onCopyList?(lists[i].id) }
         case "appearance":
             if let mode = AppearanceMode(rawValue: arg) { controller.update { $0.appearance = mode } }
         case "snapshot": snapshot(to: arg.isEmpty ? "/tmp/listy.png" : arg)

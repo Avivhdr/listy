@@ -88,6 +88,9 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
 
 - Lists have a name and an optional single-emoji accent. Add, rename, delete, reorder and accent
   them from the tab strip.
+- Right-click a tab and choose Copy Items to put all its notes on the clipboard as plain text,
+  one "- " bullet per line in list order, ready to paste into a chat or a doc. The item is greyed
+  out for an empty list.
 - Deleting a list moves its notes to the neighbouring list. Notes are never lost with a list. The
   last list can't be deleted.
 - At most 20 lists. There is no cap on notes per list.

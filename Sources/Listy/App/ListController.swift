@@ -145,6 +145,15 @@ final class ListController {
         card.onDeleteList = { [weak self] id in self?.change { $0.removingList(id: id) } }
         card.onReorderList = { [weak self] id, index in self?.change { $0.movingList(id: id, before: index) } }
         card.onSetListAccent = { [weak self] id, accent in self?.change { $0.settingAccent(id: id, accent: accent) } }
+        card.onCopyList = { [weak self] id in self?.copyList(id: id) }
+    }
+
+    /// Put a list's notes on the general pasteboard as plain text, to paste into a chat or a doc.
+    func copyList(id: String) {
+        guard let list = notebook.lists.first(where: { $0.id == id }), !list.notes.isEmpty else { return }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(list.copyText, forType: .string)
     }
 
     /// Apply a Notebook transition, persist it, and render it.
