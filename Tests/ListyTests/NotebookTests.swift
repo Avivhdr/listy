@@ -128,9 +128,21 @@ final class NotebookTests: XCTestCase {
         XCTAssertEqual(b.removingList(id: "B").activeListID, "A")
     }
 
-    func testCannotRemoveLastList() {
+    func testRemovingLastListLeavesAFreshEmptyList() {
+        let b = book([list(id: "A", name: "1", accent: "📚", ["a1", "a2"])])
+        let result = b.removingList(id: "A")
+        XCTAssertEqual(result.lists.count, 1)
+        let fresh = result.lists[0]
+        XCTAssertNotEqual(fresh.id, "A")
+        XCTAssertEqual(fresh.name, Config.defaultListName)
+        XCTAssertNil(fresh.accent)
+        XCTAssertTrue(fresh.notes.isEmpty)
+        XCTAssertEqual(result.activeListID, fresh.id)
+    }
+
+    func testRemovingUnknownListIsNoOp() {
         let b = book([list(id: "A", name: "1", ["a1"])])
-        XCTAssertEqual(b.removingList(id: "A"), b)
+        XCTAssertEqual(b.removingList(id: "nope"), b)
     }
 
     // MARK: - Note operations
