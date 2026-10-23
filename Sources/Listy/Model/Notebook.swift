@@ -53,10 +53,12 @@ struct Notebook: Equatable {
     }
 
     /// Delete a list, moving its notes to the bottom of the neighbour on its left (or the new first
-    /// list, if it was first) so a note is never lost. Deleting notes stays the row's own job. The last
-    /// remaining list can't be deleted: there is always a home for a capture. Unknown id is a no-op.
+    /// list, if it was first) so a note is never lost. Deleting the only list has no neighbour to
+    /// hand its notes to, so it clears them: a fresh, empty list takes its place, keeping a home for
+    /// the next capture. Unknown id is a no-op.
     func removingList(id: String) -> Notebook {
-        guard lists.count > 1, let index = lists.firstIndex(where: { $0.id == id }) else { return self }
+        guard let index = lists.firstIndex(where: { $0.id == id }) else { return self }
+        if lists.count == 1 { return Notebook(lists: [NoteList(name: Config.defaultListName)]) }
         let removed = lists[index]
         var remaining = lists
         remaining.remove(at: index)

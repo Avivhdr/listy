@@ -91,8 +91,8 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
 - Right-click a tab and choose Copy Items to put all its notes on the clipboard as plain text,
   one "- " bullet per line in list order, ready to paste into a chat or a doc. The item is greyed
   out for an empty list.
-- Deleting a list moves its notes to the neighbouring list. Notes are never lost with a list. The
-  last list can't be deleted.
+- Deleting a list moves its notes to the neighbouring list. Deleting the only list clears it:
+  its notes go and an empty Inbox takes its place.
 - At most 20 lists. There is no cap on notes per list.
 - A fresh install starts with one empty list. Nothing is imported from Focus Pill.
 
@@ -141,7 +141,7 @@ keystroke.
 1. **The loop is the product.** Every frame between the shortcut and the first keystroke is cost.
    The panel is ready to type into the moment it appears, and closing never asks a question.
 2. **Never lose a thought.** Drafts survive closing. Deleted notes come back with ⌘Z. A deleted
-   list hands its notes to a neighbour.
+   list hands its notes to a neighbour, unless it is the only list.
 3. **Legible over anything.** The panel carries its own opaque surface, and every text color in
    both the light and dark schemes clears WCAG AA against it. Tests enforce this.
 4. **Motion explains, rewards punctuate.** Animation shows where things came from and went. The
