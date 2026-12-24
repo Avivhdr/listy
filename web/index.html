@@ -40,7 +40,7 @@
       <p class="lede">Listy is a menu bar app for your Mac. Press a shortcut in any app, type a note, press Return. Press Esc and your cursor is back where you left it.</p>
       <button class="btn summon" type="button" id="summon" aria-expanded="true" aria-controls="panel">
         <span id="summon-label">Close the list</span>
-        <span class="combo" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>L</kbd></span>
+        <span class="combo" aria-hidden="true"><kbd>⌥</kbd><kbd>L</kbd></span>
       </button>
       <a class="link see" href="#on-top">See it over a call</a>
     </div>
@@ -85,12 +85,15 @@
   <a class="tab" style="--i:1" href="#on-top"><span>On top</span></a>
   <section class="card over" aria-labelledby="h-over">
     <div class="over-head">
-      <h2 id="h-over">On top of whatever you are doing</h2>
+      <div>
+        <h2 id="h-over">On top of whatever you are doing</h2>
+        <p><span class="long">You think of something in the middle of something else. </span>Press your shortcut, write it down, carry on.</p>
+      </div>
       <fieldset class="pick" id="pick">
         <legend class="sr">What you are doing</legend>
         <label><input type="radio" name="scene" value="call" checked><span>On a call</span></label>
+        <label><input type="radio" name="scene" value="chat"><span>In Slack</span></label>
         <label><input type="radio" name="scene" value="write"><span>Writing</span></label>
-        <label><input type="radio" name="scene" value="code"><span>Full screen</span></label>
       </fieldset>
     </div>
 
@@ -108,17 +111,20 @@
           <p><span id="write-text">By ten every chair is taken, and the only sound is pages turning and the old radi</span><i class="caret steady"></i></p>
         </div>
       </div>
-      <div class="app code" aria-hidden="true"><pre><b>struct</b> Shelf {
-    <b>var</b> books: [Book] = []
-
-    <b>mutating func</b> add(_ book: Book) {
-        books.insert(book, at: 0)
-    }
-
-    <b>func</b> find(_ title: String) -> Book? {
-        <span id="code-text"></span><i class="caret steady"></i>
-    }
-}</pre></div>
+      <div class="app chat" aria-hidden="true">
+        <div class="side"><b>Reading room</b><span># general</span><span class="on"># events</span><span># building</span><span># new-books</span></div>
+        <div class="room">
+          <p class="room-name"># events</p>
+          <div class="msgs">
+            <p><i style="--c:#C9BB99">T</i><b>Theo</b> <small>9:58</small><br>The poster is up by the front door.</p>
+            <p><i style="--c:#B9C2A6">S</i><b>Sam</b> <small>10:15</small><br>It looks good. Do we have a time for the talk?</p>
+            <p><i style="--c:#D3C8AC">I</i><b>Ines</b> <small>10:42</small><br>The Friday talk is confirmed. Six o’clock.</p>
+            <p><i style="--c:#B9C2A6">S</i><b>Sam</b> <small>10:44</small><br>Great. Can you send me the room plan today?</p>
+            <p class="late"><i style="--c:#B9C2A6">S</i><b>Sam</b> <small>10:45</small><br>No rush, any time before four.</p>
+          </div>
+          <p class="composer"><span id="chat-text"></span><em class="caret steady"></em></p>
+        </div>
+      </div>
       <div class="panel mini" id="mini" role="region" aria-label="Listy over another app, working demo">
         <div class="capture"><input id="mini-field" type="text" aria-label="New note" placeholder="Add to Inbox" autocomplete="off" enterkeyhint="done" maxlength="120" readonly><i class="caret" id="mini-ghost" aria-hidden="true"></i></div>
         <div class="strip" aria-hidden="true"><div class="tabs"><span class="on">Inbox</span><span>🏠&ensp;Home</span><span>📚&ensp;To read</span></div></div>
@@ -128,8 +134,8 @@
 
     <div class="deck">
       <div class="now">
-        <p class="step" id="step">Press the shortcut.</p>
-        <p class="combo chord" id="chord" aria-label="Control Option Shift Command L"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>L</kbd></p>
+        <p class="step" id="step">Press your shortcut. Listy opens on top.</p>
+        <p class="combo chord" id="chord"><span class="sr">Option L</span><kbd aria-hidden="true">⌥</kbd><kbd aria-hidden="true">L</kbd><small>or any keys you choose</small></p>
       </div>
       <svg class="board" id="board" viewBox="-30 0 640 250" aria-hidden="true"></svg>
       <div class="deck-acts">
@@ -180,7 +186,7 @@
     <div class="wrap">
       <div class="keys-head">
         <h2 id="h-keys">Hands on the keyboard</h2>
-        <p>Everything works with the mouse too. Change the two shortcuts in Settings.</p>
+        <p>Everything works with the mouse too. This page uses ⌥L. Listy starts with the two shortcuts below, and you can change both in Settings.</p>
       </div>
       <div class="ledger" id="ledger">
         <div>

@@ -451,7 +451,8 @@ document.querySelector(".hero").addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.ctrlKey && e.altKey && e.shiftKey && e.metaKey && e.code === "KeyL") {
+  // ⌥L, which the page shows, or the app's default with every modifier.
+  if (e.code === "KeyL" && e.altKey && e.ctrlKey === e.shiftKey && e.shiftKey === e.metaKey) {
     e.preventDefault();
     stopTour();
     if (cards[current] === scene.card) return scene.press();
@@ -757,12 +758,12 @@ const scene = (() => {
 
   // What each app is doing when the thought arrives. `|` is where the typing stops for it.
   const SCENES = {
-    call: { app: "Call", note: "Check the projector", steps: ["You are on a call.", "Press the shortcut.", "Jot it down.", "Press it again. You never left the call."],
+    call: { app: "Call", note: "Check the projector", steps: ["You are on a call, and you remember something.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press it again. You never left the call."],
       say: ["The room holds sixty people.", "Can someone check the projector before Friday?", "Great. Next, the seating plan."] },
-    write: { app: "Editor", note: "Buy stamps", into: "write-text", steps: ["You are halfway through a sentence.", "Press the shortcut.", "Jot it down.", "Press it again. Carry on from the same letter."],
+    chat: { app: "Slack", note: "Send Sam the room plan", into: "chat-text", steps: ["You are in Slack, and there is one more thing to do.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press it again. Finish your reply."],
+      text: "Yes, I will send it after lu|nch." },
+    write: { app: "Editor", note: "Buy stamps", into: "write-text", steps: ["You are writing, and something else comes to mind.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press it again. Carry on from the same letter."],
       text: "By ten every chair is taken, and the only sound is pages turning and the old radi|ator ticking under the shelves." },
-    code: { app: "Code", note: "Reply to the bank", into: "code-text", steps: ["You are in full screen.", "Press the shortcut.", "Jot it down.", "Press it again. The cursor has not moved."],
-      text: "books.first { $0.title == ti|tle }" },
   };
   const NAMES = Object.keys(SCENES);
 
@@ -790,7 +791,8 @@ const scene = (() => {
   put("shift", "⇧", 0, 2, 2.25); row("zxcvbnm,./", 2.25, 2); put("shift2", "⇧", 12.25, 2, 2.25);
   put("fn", "fn", 0, 3); put("ctrl", "⌃", 1, 3); put("alt", "⌥", 2, 3); put("meta", "⌘", 3, 3, 1.25); put(" ", "", 4.25, 3, 5);
   put("meta2", "⌘", 9.25, 3, 1.25); put("alt2", "⌥", 10.5, 3); put("left", "←", 11.5, 3); put("up", "↑", 12.5, 3); put("right", "→", 13.5, 3);
-  const CHORD = ["shift", "ctrl", "alt", "meta", "l"];
+  // The demo's own choice of shortcut: one hand, index finger on L and thumb on the right-hand ⌥.
+  const CHORD = ["alt2", "l"];
 
   // A hand is a palm and five round-ended strokes, drawn once thick in ink and once thinner in
   // paper, so the outlines merge into one. Each finger: tip, bend, base, thickness.
@@ -808,13 +810,13 @@ const scene = (() => {
     return g;
   }
   const left = hand("hand-l", "M10 232L104 222L128 290L104 420H12L-6 300z", [
-    [[28, 112], [6, 160], [6, 226], 25], [[60, 148], [44, 180], [40, 222], 28], [[99, 146], [84, 178], [74, 218], 29],
-    [[141, 148], [126, 180], [106, 222], 28], [[190, 190], [174, 236], [118, 290], 30]]);
+    [[25, 134], [6, 174], [6, 228], 25], [[60, 148], [44, 180], [40, 222], 28], [[99, 146], [84, 178], [74, 218], 29],
+    [[141, 148], [126, 180], [106, 222], 28], [[171, 228], [160, 262], [112, 300], 30]]);
   const right = hand("hand-r", "M440 188L538 198L552 280L530 420H440L424 270z", [
     [[409, 68], [414, 124], [436, 184], 28], [[454, 72], [458, 124], [470, 180], 29], [[497, 82], [498, 130], [504, 184], 28],
     [[537, 112], [540, 150], [538, 198], 25], [[362, 158], [382, 214], [432, 262], 30]]);
   const pose = (l, r) => { left.style.transform = `translate(${l[0]}px, ${l[1]}px)`; right.style.transform = `translate(${r[0]}px, ${r[1]}px)`; };
-  const POSES = { away: () => pose([-20, 190], [30, 230]), rest: () => pose([54, 8], [-16, 26]), chord: () => pose([0, 0], [0, 0]) };
+  const POSES = { away: () => pose([150, 210], [30, 250]), rest: () => pose([54, -26], [-16, 0]), chord: () => pose([275, -78], [60, 250]) };
   const down = (ids, on) => {
     ids.forEach((id) => keys[id]?.classList.toggle("down", on));
     // Fingers cover the labels, so the shortcut is also spelled out beside the keyboard.
@@ -853,6 +855,7 @@ const scene = (() => {
   function set(next) {
     name = next;
     screen.dataset.scene = next;
+    screen.classList.remove("replied");
     const s = SCENES[next];
     $("app-name").textContent = s.app;
     if (s.into) $(s.into).textContent = "";
@@ -898,7 +901,7 @@ const scene = (() => {
       const id = ch.toLowerCase();
       down([id], true);
       tapSide = "qwertasdfgzxcvb".includes(id) ? 0 : 1;
-      pose([54, tapSide ? 8 : 13], [-16, tapSide ? 31 : 26]);
+      pose([54, tapSide ? -26 : -21], [-16, tapSide ? 5 : 0]);
       await hold(ms * 0.6);
       down([id], false);
       await hold(ms * 0.4);
@@ -945,6 +948,7 @@ const scene = (() => {
       await hold(320);
       for (const ch of s.note) { input.value += ch; moveGhost(); await tap(ch, 82); }
       await hold(260);
+      screen.classList.add("replied");
       down(["enter"], true);
       input.value = "";
       moveGhost();
