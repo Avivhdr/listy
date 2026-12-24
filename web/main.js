@@ -454,6 +454,7 @@ document.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.altKey && e.shiftKey && e.metaKey && e.code === "KeyL") {
     e.preventDefault();
     stopTour();
+    if (cards[current] === scene.card) return scene.press();
     $("listy").scrollIntoView();
     toggle();
   }
@@ -747,9 +748,285 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// ---------------------------------------------------------------- On top of another app
+
+const scene = (() => {
+  const screen = $("screen"), mini = $("mini"), input = $("mini-field"), miniGhost = $("mini-ghost"), miniList = $("mini-list");
+  const board = $("board"), stepEl = $("step"), pressBtn = $("press"), pauseBtn = $("pause"), card = screen.closest(".card");
+  const NS = "http://www.w3.org/2000/svg";
+
+  // What each app is doing when the thought arrives. `|` is where the typing stops for it.
+  const SCENES = {
+    call: { app: "Call", note: "Check the projector", steps: ["You are on a call.", "Press the shortcut.", "Jot it down.", "Press it again. You never left the call."],
+      say: ["The room holds sixty people.", "Can someone check the projector before Friday?", "Great. Next, the seating plan."] },
+    write: { app: "Editor", note: "Buy stamps", into: "write-text", steps: ["You are halfway through a sentence.", "Press the shortcut.", "Jot it down.", "Press it again. Carry on from the same letter."],
+      text: "By ten every chair is taken, and the only sound is pages turning and the old radi|ator ticking under the shelves." },
+    code: { app: "Code", note: "Reply to the bank", into: "code-text", steps: ["You are in full screen.", "Press the shortcut.", "Jot it down.", "Press it again. The cursor has not moved."],
+      text: "books.first { $0.title == ti|tle }" },
+  };
+  const NAMES = Object.keys(SCENES);
+
+  // The people on the call: plain shapes, no portraits.
+  const people = [["#C9BB99", "#7C705A", "M-24-6C-26-38 26-38 24-6 14-20-10-22-24-6z"], ["#AFA98F", "#5F6350", "M-26 14C-37-48 37-48 26 14 22-8 14-16 0-17-14-16-22-8-25 14z"],
+    ["#B8A78A", "#6E5A48", "M-23-8C-20-34 24-36 24-4 18-14 4-10-6-20-10-12-18-12-23-8z"], ["#D3C8AC", "#8A7C62", "M-8-31a9 9 0 1 1 16 0C26-28 26-10 23-6 12-20-12-20-23-6-26-10-26-28-8-31z"]];
+  $("tiles").innerHTML = people.map(([wall, shirt, hair], i) => `<div class="tile${i === 1 ? " talk" : ""}" style="--wall:${wall}">
+    <svg viewBox="-80 -44 160 132"><path d="M-66 90C-64 48-36 40 0 40S64 48 66 90z" fill="${shirt}"/><g class="head"><path d="M-10 20h20v24q-10 9-20 0z" fill="#E3D3B4"/>
+    <ellipse rx="23" ry="28" fill="#F4E8CF"/><path d="${hair}" fill="#3A3226"/><circle cx="-8.500" cy="-1" r="2" fill="#1E1B16"/><circle cx="8.500" cy="-1" r="2" fill="#1E1B16"/>
+    ${i === 1 ? '<ellipse class="mouth" cy="13" rx="5" ry="3.600" fill="#1E1B16"/>' : '<path d="M-5 12q5 4 10 0" fill="none" stroke="#1E1B16" stroke-width="1.800" stroke-linecap="round"/>'}</g></svg>
+    ${i === 3 ? "<small>You</small>" : ""}</div>`).join("");
+
+  // The keyboard, in 40-unit keys.
+  const U = 40, keys = {};
+  const put = (id, label, x, row, w = 1) => {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "key");
+    g.innerHTML = `<rect x="${x * U}" y="${row * U}" width="${w * U - 4}" height="${U - 4}" rx="6"/><text x="${x * U + 8}" y="${row * U + 15}">${label}</text>`;
+    board.append(g);
+    keys[id] = g;
+  };
+  const row = (letters, x, r) => [...letters].forEach((c, i) => put(c, c.toUpperCase(), x + i, r));
+  put("tab", "tab", 0, 0, 1.5); row("qwertyuiop[]", 1.5, 0); put("\\", "\\", 13.5, 0);
+  put("caps", "caps", 0, 1, 1.75); row("asdfghjkl;'", 1.75, 1); put("enter", "return", 12.75, 1, 1.75);
+  put("shift", "⇧", 0, 2, 2.25); row("zxcvbnm,./", 2.25, 2); put("shift2", "⇧", 12.25, 2, 2.25);
+  put("fn", "fn", 0, 3); put("ctrl", "⌃", 1, 3); put("alt", "⌥", 2, 3); put("meta", "⌘", 3, 3, 1.25); put(" ", "", 4.25, 3, 5);
+  put("meta2", "⌘", 9.25, 3, 1.25); put("alt2", "⌥", 10.5, 3); put("left", "←", 11.5, 3); put("up", "↑", 12.5, 3); put("right", "→", 13.5, 3);
+  const CHORD = ["shift", "ctrl", "alt", "meta", "l"];
+
+  // A hand is a palm and five round-ended strokes, drawn once thick in ink and once thinner in
+  // paper, so the outlines merge into one. Each finger: tip, bend, base, thickness.
+  function hand(cls, palm, fingers) {
+    const shapes = (extra) => `<path d="${palm}" stroke-width="${30 + extra}"/>` +
+      fingers.map(([t, m, b, w]) => `<path fill="none" d="M${t} Q${m} ${b}" stroke-width="${w + extra}"/>`).join("");
+    const nails = fingers.map(([t, m, , w]) => {
+      const turn = Math.atan2(m[0] - t[0], t[1] - m[1]) * (180 / Math.PI) + 180;
+      return `<rect class="nail" x="${-w * 0.25}" y="${-w * 0.36}" width="${w * 0.5}" height="${w * 0.5}" rx="${w * 0.2}" transform="translate(${t}) rotate(${turn})"/>`;
+    }).join("");
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", `hands ${cls}`);
+    g.innerHTML = `<g class="line">${shapes(4)}</g><g class="skin">${shapes(0)}</g>${nails}`;
+    board.append(g);
+    return g;
+  }
+  const left = hand("hand-l", "M10 232L104 222L128 290L104 420H12L-6 300z", [
+    [[28, 112], [6, 160], [6, 226], 25], [[60, 148], [44, 180], [40, 222], 28], [[99, 146], [84, 178], [74, 218], 29],
+    [[141, 148], [126, 180], [106, 222], 28], [[190, 190], [174, 236], [118, 290], 30]]);
+  const right = hand("hand-r", "M440 188L538 198L552 280L530 420H440L424 270z", [
+    [[409, 68], [414, 124], [436, 184], 28], [[454, 72], [458, 124], [470, 180], 29], [[497, 82], [498, 130], [504, 184], 28],
+    [[537, 112], [540, 150], [538, 198], 25], [[362, 158], [382, 214], [432, 262], 30]]);
+  const pose = (l, r) => { left.style.transform = `translate(${l[0]}px, ${l[1]}px)`; right.style.transform = `translate(${r[0]}px, ${r[1]}px)`; };
+  const POSES = { away: () => pose([-20, 190], [30, 230]), rest: () => pose([54, 8], [-16, 26]), chord: () => pose([0, 0], [0, 0]) };
+  const down = (ids, on) => {
+    ids.forEach((id) => keys[id]?.classList.toggle("down", on));
+    // Fingers cover the labels, so the shortcut is also spelled out beside the keyboard.
+    $("chord").classList.toggle("down", CHORD.every((id) => keys[id].classList.contains("down")));
+  };
+  const allUp = () => down(Object.keys(keys), false);
+
+  let name = "call", run = 0, paused = false, open = true, mine = false, tapSide = 0, closing = null;
+  const STOP = Symbol("stop");
+
+  const addMini = (text, animate) => {
+    const item = el("li", { className: "row" }, el("span", { className: "grip" }), el("span", { className: "text", textContent: text }));
+    miniList.prepend(item);
+    while (miniList.children.length > 4) miniList.lastChild.remove();
+    if (animate) openIn(item);
+  };
+  function moveGhost() { miniGhost.style.transform = `translateX(${Math.min(textWidth(input.value, input), 372)}px)`; }
+
+  function show(on) {
+    if (on === open) return;
+    open = on;
+    // The app behind loses the cursor to the panel, and gets it back.
+    screen.classList.toggle("away", on);
+    if (on) {
+      closing?.cancel();
+      delete mini.dataset.closed;
+      mini.animate(reduced() ? { opacity: [0, 1] } : { opacity: [0, 1], transform: ["translateY(-8px) scale(.97)", "none"] },
+        { duration: reduced() ? T.fade : T.summon, easing: OUT });
+    } else {
+      const going = closing = mini.animate(reduced() ? { opacity: [1, 0] } : { opacity: [1, 0], transform: ["none", "translateY(-4px)"] },
+        { duration: reduced() ? T.fade : T.dismiss, easing: OUT, fill: "forwards" });
+      going.finished.then(() => { mini.dataset.closed = ""; going.cancel(); }, () => {});
+    }
+  }
+
+  function set(next) {
+    name = next;
+    screen.dataset.scene = next;
+    const s = SCENES[next];
+    $("app-name").textContent = s.app;
+    if (s.into) $(s.into).textContent = "";
+    $("caption").textContent = "";
+    stepEl.textContent = s.steps[0];
+    document.querySelector(`#pick [value="${next}"]`).checked = true;
+    miniList.replaceChildren();
+    ["Renew the library card", "Reply to the landlord"].forEach((t) => addMini(t));
+    input.value = "";
+    input.readOnly = true;
+    mine = false;
+    moveGhost();
+    allUp();
+    show(false);
+  }
+
+  /** The picture without the film: the panel open over the app, fingers on the keys. */
+  function still(next) {
+    run++;
+    set(next);
+    const s = SCENES[next];
+    if (s.into) $(s.into).textContent = s.text.split("|")[0];
+    else $("caption").textContent = s.say[1];
+    stepEl.textContent = s.steps[1];
+    POSES.chord();
+    down(CHORD, true);
+    show(true);
+    label("done");
+    syncPause();
+  }
+
+  const watching = () => !document.hidden && cards[current] === card;
+
+  /** One pass through a scene. Everything waits on `hold`, which stops while paused or off screen. */
+  async function play(next, startAtPress = false) {
+    const me = ++run;
+    const hold = async (ms) => {
+      await wait(ms);
+      while (me === run && (paused || !watching())) await wait(90);
+      if (me !== run) throw STOP;
+    };
+    const tap = async (ch, ms) => {
+      const id = ch.toLowerCase();
+      down([id], true);
+      tapSide = "qwertasdfgzxcvb".includes(id) ? 0 : 1;
+      pose([54, tapSide ? 8 : 13], [-16, tapSide ? 31 : 26]);
+      await hold(ms * 0.6);
+      down([id], false);
+      await hold(ms * 0.4);
+    };
+    const chord = async (on) => {
+      POSES.chord();
+      await hold(420);
+      down(CHORD, true);
+      await hold(90);
+      show(on);
+      await hold(520);
+      down(CHORD, false);
+    };
+    set(next);
+    syncPause();
+    const s = SCENES[next];
+    const [before, after] = (s.text ?? "|").split("|");
+    const type = async (text, ms) => { for (const ch of text) { $(s.into).textContent += ch; await tap(ch, ms); } };
+    let talking = null;
+    try {
+      if (s.say) {
+        POSES.away();
+        // The call does not wait for you: the captions run on behind the panel.
+        talking = (async () => {
+          for (const line of s.say) {
+            const words = line.split(" ");
+            for (let i = 1; i <= words.length; i++) { $("caption").textContent = words.slice(0, i).join(" "); await hold(230); }
+            await hold(1300);
+          }
+        })().catch(() => {});
+        await hold(startAtPress ? 300 : 4300);
+      } else {
+        POSES.rest();
+        const lead = before.length - (startAtPress ? 0 : 26);
+        $(s.into).textContent = before.slice(0, lead);
+        await hold(500);
+        await type(before.slice(lead), 78);
+        await hold(350);
+      }
+      stepEl.textContent = s.steps[1];
+      await chord(true);
+      stepEl.textContent = s.steps[2];
+      POSES.rest();
+      await hold(320);
+      for (const ch of s.note) { input.value += ch; moveGhost(); await tap(ch, 82); }
+      await hold(260);
+      down(["enter"], true);
+      input.value = "";
+      moveGhost();
+      addMini(s.note, true);
+      await hold(170);
+      down(["enter"], false);
+      await hold(900);
+      stepEl.textContent = s.steps[3];
+      await chord(false);
+      if (s.into) { POSES.rest(); await hold(380); await type(after, 78); } else POSES.away();
+      await hold(2200);
+      const following = NAMES[NAMES.indexOf(next) + 1];
+      if (following) play(following); else still("call");
+    } catch (e) { if (e !== STOP) throw e; }
+  }
+
+  /** The visitor's own press: same keys, same panel, and now the field is theirs. */
+  async function press() {
+    const me = ++run;
+    paused = false;
+    const opening = !(open && mine);
+    if (opening) {
+      const s = SCENES[name];
+      if (open) { open = false; mini.dataset.closed = ""; }
+      allUp();
+      if (s.into && !$(s.into).textContent) $(s.into).textContent = s.text.split("|")[0];
+      input.value = "";
+      moveGhost();
+    }
+    POSES.chord();
+    if (!reduced()) await wait(300);
+    if (me !== run) return;
+    down(CHORD, true);
+    if (!reduced()) await wait(80);
+    mine = opening;
+    input.readOnly = !opening;
+    const hadFocus = mini.contains(document.activeElement);
+    show(opening);
+    stepEl.textContent = opening ? "Type a note and press Return." : SCENES[name].steps[3];
+    pressBtn.textContent = opening ? "Press it again" : "Press it yourself";
+    if (opening && !touch) input.focus({ preventScroll: true });
+    if (!opening && hadFocus) pressBtn.focus({ preventScroll: true });
+    syncPause();
+    await wait(450);
+    if (me !== run) return;
+    allUp();
+    SCENES[name].into || !opening ? POSES.rest() : POSES.away();
+  }
+
+  let state = "";
+  function syncPause() {
+    pressBtn.textContent = open && mine ? "Press it again" : "Press it yourself";
+    card.classList.toggle("paused", paused);
+  }
+  // Playing or not is decided by what `run` is doing, so the button asks for it by name.
+  const label = (next) => { state = next; pauseBtn.textContent = { playing: "Pause", paused: "Play", done: "Play again" }[next]; };
+  pauseBtn.onclick = () => {
+    if (state === "done") return start(name);
+    paused = !paused;
+    label(paused ? "paused" : "playing");
+    syncPause();
+  };
+  function start(next, fromPress) { paused = false; label("playing"); play(next, fromPress); }
+
+  $("pick").addEventListener("change", (e) => (reduced() ? still(e.target.value) : start(e.target.value)));
+  pressBtn.onclick = () => { label("done"); press(); };
+  input.addEventListener("input", moveGhost);
+  input.addEventListener("keydown", (e) => {
+    if (e.isComposing || input.readOnly) return;
+    if (e.key === "Escape") { e.preventDefault(); press(); }
+    if (e.key === "Enter" && input.value.trim()) { addMini(input.value.trim(), true); say(`Added: ${input.value.trim()}`); input.value = ""; moveGhost(); }
+  });
+  new ResizeObserver(() => screen.style.setProperty("--z", clamp((screen.clientWidth * 0.29) / 420, 0.58, 0.9).toFixed(3))).observe(screen);
+
+  still("call");
+  return { card, press: () => { label("done"); press(); }, begin: () => { if (!reduced()) start("call"); } };
+})();
+
 // ---------------------------------------------------------------- Start
 
 render();
 measure();
 document.fonts.ready.then(() => { fitWidth(); markTab(); });
 tour();
+once($("screen"), 0.6, () => scene.begin());

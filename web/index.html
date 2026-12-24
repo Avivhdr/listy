@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/styles.css">
   <script>document.documentElement.classList.add("js")</script>
   <script src="/main.js" defer></script>
+  <noscript><style>.pick, .board, .deck-acts { display: none !important; }</style></noscript>
 </head>
 <body>
 <!-- The page is a card drawer. Each section is a guide card with a cut tab. A tab sticks to the
@@ -41,6 +42,7 @@
         <span id="summon-label">Close the list</span>
         <span class="combo" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>L</kbd></span>
       </button>
+      <a class="link see" href="#on-top">See it over a call</a>
     </div>
 
     <div class="tray" id="tray" aria-hidden="true"></div>
@@ -79,8 +81,66 @@
     </div>
   </section>
 
+  <span class="mark" id="on-top"></span>
+  <a class="tab" style="--i:1" href="#on-top"><span>On top</span></a>
+  <section class="card over" aria-labelledby="h-over">
+    <div class="over-head">
+      <h2 id="h-over">On top of whatever you are doing</h2>
+      <fieldset class="pick" id="pick">
+        <legend class="sr">What you are doing</legend>
+        <label><input type="radio" name="scene" value="call" checked><span>On a call</span></label>
+        <label><input type="radio" name="scene" value="write"><span>Writing</span></label>
+        <label><input type="radio" name="scene" value="code"><span>Full screen</span></label>
+      </fieldset>
+    </div>
+
+    <div class="screen" id="screen" data-scene="write">
+      <div class="menubar" aria-hidden="true"><i></i><b id="app-name">Editor</b><svg viewBox="0 0 16 16"><path d="M2 4.200 3.300 5.500 5.600 2.800M2 11.200l1.300 1.300 2.300-2.700M8.500 4.300H14M8.500 11.300H14"/></svg></div>
+      <div class="app call" aria-hidden="true">
+        <div class="tiles" id="tiles"></div>
+        <p class="caption" id="caption"></p>
+      </div>
+      <div class="app write" aria-hidden="true">
+        <div class="page">
+          <p class="page-title">The reading room</p>
+          <p>Nobody here will tell you to be quiet. The room does that. The ceiling is high, the floor is cork, and a dropped pencil is an event.</p>
+          <p>It opens at nine. The first person in takes the seat by the window, and the lamps come on one row at a time.</p>
+          <p><span id="write-text">By ten every chair is taken, and the only sound is pages turning and the old radi</span><i class="caret steady"></i></p>
+        </div>
+      </div>
+      <div class="app code" aria-hidden="true"><pre><b>struct</b> Shelf {
+    <b>var</b> books: [Book] = []
+
+    <b>mutating func</b> add(_ book: Book) {
+        books.insert(book, at: 0)
+    }
+
+    <b>func</b> find(_ title: String) -> Book? {
+        <span id="code-text"></span><i class="caret steady"></i>
+    }
+}</pre></div>
+      <div class="panel mini" id="mini" role="region" aria-label="Listy over another app, working demo">
+        <div class="capture"><input id="mini-field" type="text" aria-label="New note" placeholder="Add to Inbox" autocomplete="off" enterkeyhint="done" maxlength="120" readonly><i class="caret" id="mini-ghost" aria-hidden="true"></i></div>
+        <div class="strip" aria-hidden="true"><div class="tabs"><span class="on">Inbox</span><span>🏠&ensp;Home</span><span>📚&ensp;To read</span></div></div>
+        <div class="list"><ul id="mini-list"><li class="row"><span class="grip"></span><span class="text">Reply to the landlord</span></li><li class="row"><span class="grip"></span><span class="text">Renew the library card</span></li></ul></div>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="now">
+        <p class="step" id="step">Press the shortcut.</p>
+        <p class="combo chord" id="chord" aria-label="Control Option Shift Command L"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>L</kbd></p>
+      </div>
+      <svg class="board" id="board" viewBox="-30 0 640 250" aria-hidden="true"></svg>
+      <div class="deck-acts">
+        <button type="button" class="btn small" id="press">Press it yourself</button>
+        <button type="button" class="btn small quiet" id="pause">Pause</button>
+      </div>
+    </div>
+  </section>
+
   <span class="mark" id="left-off"></span>
-  <a class="tab" style="--i:1" href="#left-off"><span>Left off</span></a>
+  <a class="tab" style="--i:2" href="#left-off"><span>Left off</span></a>
   <section class="card off" aria-labelledby="h-off">
     <div class="wrap">
       <div class="off-head">
@@ -100,7 +160,7 @@
   </section>
 
   <span class="mark" id="kept"></span>
-  <a class="tab" style="--i:2" href="#kept"><span>Kept</span></a>
+  <a class="tab" style="--i:3" href="#kept"><span>Kept</span></a>
   <section class="card kept" aria-labelledby="h-kept">
     <div class="wrap">
       <h2 id="h-kept">Never lose a thought</h2>
@@ -115,7 +175,7 @@
   </section>
 
   <span class="mark" id="keys"></span>
-  <a class="tab" style="--i:3" href="#keys"><span>Keys</span></a>
+  <a class="tab" style="--i:4" href="#keys"><span>Keys</span></a>
   <section class="card keys" aria-labelledby="h-keys">
     <div class="wrap">
       <div class="keys-head">
@@ -154,7 +214,7 @@
   </section>
 
   <span class="mark" id="add"></span>
-  <a class="tab" style="--i:4" href="#add"><span>Add</span></a>
+  <a class="tab" style="--i:5" href="#add"><span>Add</span></a>
   <section class="card add-card" aria-labelledby="h-add">
     <div class="wrap">
       <h2 id="h-add">Add without opening the list</h2>
@@ -189,7 +249,7 @@
   </section>
 
   <span class="mark" id="get"></span>
-  <a class="tab" style="--i:5" href="#get"><span>Get it</span></a>
+  <a class="tab" style="--i:6" href="#get"><span>Get it</span></a>
   <section class="card get" aria-labelledby="h-get">
     <div class="wrap">
       <!-- DOWNLOAD: there is no public build yet. When there is one, replace everything between the
