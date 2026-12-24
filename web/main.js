@@ -437,6 +437,7 @@ function syncOpen() {
   root.classList.toggle("panel-open", isOpen);
   summonBtn.setAttribute("aria-expanded", String(isOpen));
   $("summon-label").textContent = isOpen ? "Close the list" : "Open the list";
+  $("summon-keys").innerHTML = isOpen ? "<kbd>Esc</kbd>" : "<kbd>⌥</kbd><kbd>L</kbd>";
   tray.setOpen(isOpen);
 }
 
@@ -758,11 +759,11 @@ const scene = (() => {
 
   // What each app is doing when the thought arrives. `|` is where the typing stops for it.
   const SCENES = {
-    call: { app: "Call", note: "Check the projector", steps: ["You are on a call, and you remember something.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press it again. You never left the call."],
+    call: { app: "Call", note: "Check the projector", steps: ["You are on a call, and you remember something.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press Esc. You never left the call."],
       say: ["The room holds sixty people.", "Can someone check the projector before Friday?", "Great. Next, the seating plan."] },
-    chat: { app: "Slack", note: "Send Sam the room plan", into: "chat-text", steps: ["You are in Slack, and there is one more thing to do.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press it again. Finish your reply."],
+    chat: { app: "Slack", note: "Send Sam the room plan", into: "chat-text", steps: ["You are in Slack, and there is one more thing to do.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press Esc. Finish your reply."],
       text: "Yes, I will send it after lu|nch." },
-    write: { app: "Editor", note: "Buy stamps", into: "write-text", steps: ["You are writing, and something else comes to mind.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press it again. Carry on from the same letter."],
+    write: { app: "Editor", note: "Buy stamps", into: "write-text", steps: ["You are writing, and something else comes to mind.", "Press your shortcut. Listy opens on top.", "Type the note. Press Return.", "Press Esc. Carry on from the same letter."],
       text: "By ten every chair is taken, and the only sound is pages turning and the old radi|ator ticking under the shelves." },
   };
   const NAMES = Object.keys(SCENES);
@@ -786,13 +787,15 @@ const scene = (() => {
     keys[id] = g;
   };
   const row = (letters, x, r) => [...letters].forEach((c, i) => put(c, c.toUpperCase(), x + i, r));
+  put("esc", "esc", 0, -1); row("1234567890-=", 1, -1); put("back", "delete", 13, -1, 1.5);
   put("tab", "tab", 0, 0, 1.5); row("qwertyuiop[]", 1.5, 0); put("\\", "\\", 13.5, 0);
   put("caps", "caps", 0, 1, 1.75); row("asdfghjkl;'", 1.75, 1); put("enter", "return", 12.75, 1, 1.75);
   put("shift", "⇧", 0, 2, 2.25); row("zxcvbnm,./", 2.25, 2); put("shift2", "⇧", 12.25, 2, 2.25);
   put("fn", "fn", 0, 3); put("ctrl", "⌃", 1, 3); put("alt", "⌥", 2, 3); put("meta", "⌘", 3, 3, 1.25); put(" ", "", 4.25, 3, 5);
   put("meta2", "⌘", 9.25, 3, 1.25); put("alt2", "⌥", 10.5, 3); put("left", "←", 11.5, 3); put("up", "↑", 12.5, 3); put("right", "→", 13.5, 3);
-  // The demo's own choice of shortcut: one hand, index finger on L and thumb on the right-hand ⌥.
-  const CHORD = ["alt2", "l"];
+  // The demo's own choice of shortcut: the right hand, index finger on L and thumb on the ⌥ beside
+  // the space bar. Esc puts the panel away.
+  const CHORD = ["alt2", "l"], ESC = ["esc"];
 
   // A hand is a palm and five round-ended strokes, drawn once thick in ink and once thinner in
   // paper, so the outlines merge into one. Each finger: tip, bend, base, thickness.
@@ -812,15 +815,21 @@ const scene = (() => {
   const left = hand("hand-l", "M10 232L104 222L128 290L104 420H12L-6 300z", [
     [[25, 134], [6, 174], [6, 228], 25], [[60, 148], [44, 180], [40, 222], 28], [[99, 146], [84, 178], [74, 218], 29],
     [[141, 148], [126, 180], [106, 222], 28], [[171, 228], [160, 262], [112, 300], 30]]);
-  const right = hand("hand-r", "M440 188L538 198L552 280L530 420H440L424 270z", [
-    [[409, 68], [414, 124], [436, 184], 28], [[454, 72], [458, 124], [470, 180], 29], [[497, 82], [498, 130], [504, 184], 28],
-    [[537, 112], [540, 150], [538, 198], 25], [[362, 158], [382, 214], [432, 262], 30]]);
+  const right = hand("hand-r", "M492 208L578 214L604 296L592 420H494L478 296z", [
+    [[414, 70], [466, 118], [488, 204], 27], [[466, 46], [502, 112], [520, 200], 28], [[513, 50], [544, 116], [552, 204], 27],
+    [[556, 82], [578, 146], [582, 214], 24], [[437, 154], [446, 216], [490, 288], 28]]);
   const pose = (l, r) => { left.style.transform = `translate(${l[0]}px, ${l[1]}px)`; right.style.transform = `translate(${r[0]}px, ${r[1]}px)`; };
-  const POSES = { away: () => pose([150, 210], [30, 250]), rest: () => pose([54, -26], [-16, 0]), chord: () => pose([275, -78], [60, 250]) };
+  const POSES = { away: () => pose([20, 230], [50, 270]), rest: () => pose([54, -26], [-64, 24]), chord: () => pose([30, 230], [0, 0]), esc: () => pose([-3, -146], [0, 270]) };
   const down = (ids, on) => {
     ids.forEach((id) => keys[id]?.classList.toggle("down", on));
     // Fingers cover the labels, so the shortcut is also spelled out beside the keyboard.
-    $("chord").classList.toggle("down", CHORD.every((id) => keys[id].classList.contains("down")));
+    $("chord").classList.toggle("down", (closes ? ESC : CHORD).every((id) => keys[id].classList.contains("down")));
+  };
+  let closes = false;
+  const spell = (closing) => {
+    closes = closing;
+    $("chord").classList.toggle("closing", closing);
+    $("chord-keys").innerHTML = closing ? "<kbd>Esc</kbd>" : "<kbd>⌥</kbd><kbd>L</kbd>";
   };
   const allUp = () => down(Object.keys(keys), false);
 
@@ -868,6 +877,7 @@ const scene = (() => {
     input.readOnly = true;
     mine = false;
     moveGhost();
+    spell(false);
     allUp();
     show(false);
   }
@@ -901,19 +911,21 @@ const scene = (() => {
       const id = ch.toLowerCase();
       down([id], true);
       tapSide = "qwertasdfgzxcvb".includes(id) ? 0 : 1;
-      pose([54, tapSide ? -26 : -21], [-16, tapSide ? 5 : 0]);
+      pose([54, tapSide ? -26 : -21], [-64, tapSide ? 29 : 24]);
       await hold(ms * 0.6);
       down([id], false);
       await hold(ms * 0.4);
     };
-    const chord = async (on) => {
-      POSES.chord();
+    const strike = async (on) => {
+      const ids = on ? CHORD : ESC;
+      spell(!on);
+      POSES[on ? "chord" : "esc"]();
       await hold(420);
-      down(CHORD, true);
+      down(ids, true);
       await hold(90);
       show(on);
       await hold(520);
-      down(CHORD, false);
+      down(ids, false);
     };
     set(next);
     syncPause();
@@ -942,7 +954,7 @@ const scene = (() => {
         await hold(350);
       }
       stepEl.textContent = s.steps[1];
-      await chord(true);
+      await strike(true);
       stepEl.textContent = s.steps[2];
       POSES.rest();
       await hold(320);
@@ -957,7 +969,7 @@ const scene = (() => {
       down(["enter"], false);
       await hold(900);
       stepEl.textContent = s.steps[3];
-      await chord(false);
+      await strike(false);
       if (s.into) { POSES.rest(); await hold(380); await type(after, 78); } else POSES.away();
       await hold(2200);
       const following = NAMES[NAMES.indexOf(next) + 1];
@@ -966,29 +978,30 @@ const scene = (() => {
   }
 
   /** The visitor's own press: same keys, same panel, and now the field is theirs. */
-  async function press() {
+  async function press(byEsc = false) {
     const me = ++run;
     paused = false;
     const opening = !(open && mine);
+    const ids = byEsc ? ESC : CHORD;
+    allUp();
+    spell(byEsc);
     if (opening) {
       const s = SCENES[name];
       if (open) { open = false; mini.dataset.closed = ""; }
-      allUp();
       if (s.into && !$(s.into).textContent) $(s.into).textContent = s.text.split("|")[0];
       input.value = "";
       moveGhost();
     }
-    POSES.chord();
+    POSES[byEsc ? "esc" : "chord"]();
     if (!reduced()) await wait(300);
     if (me !== run) return;
-    down(CHORD, true);
+    down(ids, true);
     if (!reduced()) await wait(80);
     mine = opening;
     input.readOnly = !opening;
     const hadFocus = mini.contains(document.activeElement);
     show(opening);
-    stepEl.textContent = opening ? "Type a note and press Return." : SCENES[name].steps[3];
-    pressBtn.textContent = opening ? "Press it again" : "Press it yourself";
+    stepEl.textContent = opening ? "Type a note, press Return, then Esc." : SCENES[name].steps[3].replace("Press Esc. ", "");
     if (opening && !touch) input.focus({ preventScroll: true });
     if (!opening && hadFocus) pressBtn.focus({ preventScroll: true });
     syncPause();
@@ -1000,7 +1013,7 @@ const scene = (() => {
 
   let state = "";
   function syncPause() {
-    pressBtn.textContent = open && mine ? "Press it again" : "Press it yourself";
+    pressBtn.textContent = open && mine ? "Close the list" : "Press it yourself";
     card.classList.toggle("paused", paused);
   }
   // Playing or not is decided by what `run` is doing, so the button asks for it by name.
@@ -1013,12 +1026,20 @@ const scene = (() => {
   };
   function start(next, fromPress) { paused = false; label("playing"); play(next, fromPress); }
 
-  $("pick").addEventListener("change", (e) => (reduced() ? still(e.target.value) : start(e.target.value)));
-  pressBtn.onclick = () => { label("done"); press(); };
+  const choose = (next) => (reduced() ? still(next) : start(next));
+  $("pick").addEventListener("change", (e) => choose(e.target.value));
+  pressBtn.onclick = () => { label("done"); press(open && mine); };
+  document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.isComposing || cards[current] !== card) return;
+    if (e.key === "Escape" && open && mine) { e.preventDefault(); return press(true); }
+    // Left and right change the scene from anywhere on this card. The chooser and the field keep their own arrows.
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !/^Arrow(Left|Right)$/.test(e.key) || e.target.closest?.("input")) return;
+    e.preventDefault();
+    choose(NAMES[(NAMES.indexOf(name) + (e.key === "ArrowRight" ? 1 : NAMES.length - 1)) % NAMES.length]);
+  });
   input.addEventListener("input", moveGhost);
   input.addEventListener("keydown", (e) => {
     if (e.isComposing || input.readOnly) return;
-    if (e.key === "Escape") { e.preventDefault(); press(); }
     if (e.key === "Enter" && input.value.trim()) { addMini(input.value.trim(), true); say(`Added: ${input.value.trim()}`); input.value = ""; moveGhost(); }
   });
   new ResizeObserver(() => screen.style.setProperty("--z", clamp((screen.clientWidth * 0.29) / 420, 0.58, 0.9).toFixed(3))).observe(screen);

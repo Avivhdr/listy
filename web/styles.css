@@ -277,7 +277,7 @@ html.js:not(.panel-open) .aside { opacity: 0; visibility: hidden; }
 .over { display: flex; flex-direction: column; align-items: center; overflow: clip; padding: clamp(22px, 3.6vh, 40px) var(--gutter) 0; }
 .over-head { width: min(100%, 1180px); display: flex; align-items: center; justify-content: space-between; gap: 14px 40px; margin-bottom: clamp(14px, 2.4vh, 26px); }
 .over h2 { font-size: clamp(1.9rem, 3.5vw, 3.1rem); }
-.over-head p { margin-top: 10px; color: var(--dim); }
+.over-head p { margin-top: 10px; color: var(--dim); text-wrap: balance; }
 .pick { display: flex; flex: none; gap: 2px; padding: 4px; border: 0; border-radius: 12px; background: var(--field); font: 600 14px/1 var(--ui); }
 .pick label { position: relative; }
 .pick input { position: absolute; opacity: 0; }
@@ -289,7 +289,7 @@ html.js:not(.panel-open) .aside { opacity: 0; visibility: hidden; }
 .screen {
   --z: .86;
   position: relative; overflow: clip;
-  width: min(100%, 1180px); height: clamp(290px, calc(100svh - 490px), 600px);
+  width: min(100%, 1180px); height: clamp(270px, calc(100svh - 515px), 600px);
   border: 9px solid #1E1B16; border-bottom-width: 12px; border-radius: 22px 22px 0 0;
   background: #1E1B16;
   box-shadow: 0 30px 70px -40px rgb(60 46 16 / .8);
@@ -349,6 +349,8 @@ html.js:not(.panel-open) .aside { opacity: 0; visibility: hidden; }
 .deck { position: relative; flex: 1; width: min(100%, 1180px); min-height: 280px; margin-top: 0; padding: 14px 30px 0; display: grid; grid-template-columns: 1fr minmax(0, 640px) 1fr; justify-items: center; align-items: start; border-radius: 0 0 22px 22px; background: linear-gradient(#D8CDB3, #E9E1CD 26px); box-shadow: inset 0 0 0 1px var(--rule); }
 .now { justify-self: start; padding: 14px 20px 0 0; }
 .chord { display: flex; align-items: center; gap: 5px; margin-top: 14px; }
+.chord > span { display: flex; gap: inherit; }
+.chord.closing small { display: none; }
 .chord small { margin-left: 6px; color: #5C5548; font: 500 13px/1.2 var(--ui); }
 .chord kbd { font-size: 16px; transition: background .12s var(--out), color .12s var(--out), transform .08s var(--out); }
 .chord.down kbd { background: var(--yellow); color: var(--on-yellow); transform: translateY(2px); }
@@ -466,6 +468,7 @@ pre { overflow-x: auto; }
   .now { padding-top: 0; }
   .deck-acts { padding-top: 0; }
   .over-head { flex-wrap: wrap; }
+  .screen { height: clamp(270px, calc(100svh - 640px), 600px); }
 }
 @media (max-width: 820px) {
   .add-grid { grid-template-columns: 1fr; }
@@ -485,7 +488,7 @@ pre { overflow-x: auto; }
   .pick { width: 100%; }
   .pick label { flex: 1; }
   .pick span { padding: 0 6px; }
-  .screen { width: calc(100% - 2 * var(--gutter)); border-width: 6px; border-bottom-width: 8px; height: clamp(196px, calc(100svh - 540px), 330px); }
+  .screen { width: calc(100% - 2 * var(--gutter)); border-width: 6px; border-bottom-width: 8px; height: clamp(196px, calc(100svh - 575px), 330px); }
   .tile svg { height: 72%; }
   .tile small { display: none; }
   .caption { width: 92%; max-width: none; font-size: 13px; line-height: 17px; min-height: 0; bottom: 12px; padding: 6px 10px; }
@@ -504,7 +507,6 @@ pre { overflow-x: auto; }
   .room { padding: 0 12px 10px; }
   .msgs { gap: 8px; }
   .over-head p { font-size: 15px; }
-  .over-head .long { display: none; }
   .step { font-size: 17px; }
   .leaf { --w: 128vw; }
   .leaf b { font-size: 11px; }
@@ -515,8 +517,10 @@ pre { overflow-x: auto; }
 }
 
 /* Short phones: the keyboard has to clear the tabs. */
-@media (max-width: 560px) and (max-height: 720px) {
+@media (max-width: 560px) and (max-height: 800px) {
+  .over { padding-top: 16px; }
   .over-head p { display: none; }
+  .screen { height: clamp(180px, calc(100svh - 535px), 330px); }
 }
 
 /* Touch: no hover, so row controls stay visible and targets grow. 16px stops iOS zooming in. */

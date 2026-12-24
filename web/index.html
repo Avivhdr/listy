@@ -40,7 +40,7 @@
       <p class="lede">Listy is a menu bar app for your Mac. Press a shortcut in any app, type a note, press Return. Press Esc and your cursor is back where you left it.</p>
       <button class="btn summon" type="button" id="summon" aria-expanded="true" aria-controls="panel">
         <span id="summon-label">Close the list</span>
-        <span class="combo" aria-hidden="true"><kbd>⌥</kbd><kbd>L</kbd></span>
+        <span class="combo" id="summon-keys" aria-hidden="true"><kbd>Esc</kbd></span>
       </button>
       <a class="link see" href="#on-top">See it over a call</a>
     </div>
@@ -87,7 +87,7 @@
     <div class="over-head">
       <div>
         <h2 id="h-over">On top of whatever you are doing</h2>
-        <p><span class="long">You think of something in the middle of something else. </span>Press your shortcut, write it down, carry on.</p>
+        <p>When you think of something, press ⌥L with your right hand, write it down, and press Esc to close the list.</p>
       </div>
       <fieldset class="pick" id="pick">
         <legend class="sr">What you are doing</legend>
@@ -135,9 +135,9 @@
     <div class="deck">
       <div class="now">
         <p class="step" id="step">Press your shortcut. Listy opens on top.</p>
-        <p class="combo chord" id="chord"><span class="sr">Option L</span><kbd aria-hidden="true">⌥</kbd><kbd aria-hidden="true">L</kbd><small>or any keys you choose</small></p>
+        <p class="combo chord" id="chord"><span id="chord-keys"><kbd>⌥</kbd><kbd>L</kbd></span><small>or any keys you choose</small></p>
       </div>
-      <svg class="board" id="board" viewBox="-30 0 640 250" aria-hidden="true"></svg>
+      <svg class="board" id="board" viewBox="-30 -40 640 290" aria-hidden="true"></svg>
       <div class="deck-acts">
         <button type="button" class="btn small" id="press">Press it yourself</button>
         <button type="button" class="btn small quiet" id="pause">Pause</button>
