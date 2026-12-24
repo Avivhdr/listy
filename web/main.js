@@ -686,17 +686,36 @@ $("teach").onclick = async (e) => {
   setTimeout(() => { button.textContent = before; }, 2200);
 };
 
-$("copy")?.addEventListener("click", async (e) => {
-  const button = e.currentTarget;
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const target = $(button.dataset.copy), before = button.textContent;
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(target.textContent);
+      button.textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(target);
+      button.textContent = "Selected, now copy";
+    }
+    setTimeout(() => { button.textContent = before; }, 1800);
+  };
+}
+
+// ---------------------------------------------------------------- Download
+
+// The page offers a download only when the update feed has a release. The release script publishes
+// the files first and the feed last, so the button and the Homebrew command work when they appear.
+(async () => {
   try {
-    await navigator.clipboard.writeText($("build").textContent);
-    button.textContent = "Copied";
-  } catch {
-    getSelection().selectAllChildren($("build"));
-    button.textContent = "Selected, now copy";
-  }
-  setTimeout(() => { button.textContent = "Copy commands"; }, 1800);
-});
+    const answer = await fetch("/appcast.xml", { cache: "no-cache" });
+    if (!answer.ok) return;
+    const feed = new DOMParser().parseFromString(await answer.text(), "text/xml");
+    if (feed.querySelector("parsererror") || !feed.querySelector("rss > channel")) return;
+    const version = feed.getElementsByTagName("sparkle:shortVersionString")[0]?.textContent.trim();
+    if (!version && feed.querySelector("item")) return;
+    if (version) $("version").textContent = version;
+    root.dataset.release = version ? "live" : "none";
+  } catch { /* The page keeps what is true either way: a link to the releases. */ }
+})();
 
 // ---------------------------------------------------------------- The drawer
 

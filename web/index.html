@@ -24,7 +24,7 @@
   <script>document.documentElement.classList.add("js")</script>
   <script src="/hands.js" defer></script>
   <script src="/main.js" defer></script>
-  <noscript><style>.pick, .desk, #run, #teach, .deck-acts { display: none !important; }</style></noscript>
+  <noscript><style>.pick, .desk, #run, #teach, .deck-acts, [data-copy] { display: none !important; }</style></noscript>
 </head>
 <body>
 <!-- The page is a card drawer. Each section is a guide card with a cut tab. A tab sticks to the
@@ -43,7 +43,7 @@
         <span id="summon-label">Close the list</span>
         <span class="combo" id="summon-keys" aria-hidden="true"><kbd>Esc</kbd></span>
       </button>
-      <a class="link see" href="#on-top">See it over a call</a>
+      <span class="see"><a class="link" href="#on-top">See it over a call</a> <a class="link" href="#get" data-when="live">Download</a></span>
     </div>
 
     <div class="tray" id="tray" aria-hidden="true"></div>
@@ -271,19 +271,27 @@
   <a class="tab" style="--i:6" href="#get"><span>Get it</span></a>
   <section class="card get" aria-labelledby="h-get">
     <div class="wrap">
-      <!-- DOWNLOAD: there is no public build yet. When there is one, replace everything between the
-           two DOWNLOAD comments with this:
-      <h2 id="h-get">Get Listy</h2>
-      <p class="get-lede">For macOS 13 and later. Your notes are stored only on your Mac.</p>
-      <p><a class="btn" href="DOWNLOAD_URL">Download for macOS</a></p>
-      -->
-      <h2 id="h-get">There is no download yet</h2>
-      <p class="get-lede">Until there is one, you can build Listy from its source. You need macOS 13 or later, Xcode and XcodeGen. Your notes are stored only on your Mac.</p>
-      <div class="build">
+      <!-- DOWNLOAD: main.js reads /appcast.xml, the feed the app updates from, and sets data-release
+           on <html>. "live": the feed has a release, so the download works. "none": the feed is empty.
+           Not set (no JavaScript, or the feed did not load): only what is true either way. -->
+      <h2 id="h-get"><span data-when="unknown live">Get Listy</span><span data-when="none">There is no download yet</span></h2>
+      <p class="get-lede" data-when="unknown live">For macOS 13 and later. Your notes are stored only on your Mac.</p>
+      <p class="get-lede" data-when="none">Until there is one, you can build Listy from its source. You need macOS 13 or later, Xcode and XcodeGen. Your notes are stored only on your Mac.</p>
+      <p data-when="unknown"><a class="btn" href="https://github.com/Avivhdr/listy/releases">See the releases on GitHub</a></p>
+      <div class="get-live" data-when="live">
+        <p><a class="btn" href="https://github.com/Avivhdr/listy/releases/latest/download/Listy.dmg">Download for macOS</a> <span class="get-version">Version <span id="version"></span></span></p>
+        <p class="get-or">Or install it with Homebrew:</p>
+        <div class="build">
+          <pre id="brew">brew install --cask avivhdr/tap/listy</pre>
+          <button type="button" class="btn small" data-copy="brew">Copy command</button>
+        </div>
+        <p class="get-note">Listy looks for a new version once a day, and installs it only when you say so.</p>
+      </div>
+      <div class="build" data-when="none">
         <pre id="build">git clone https://github.com/Avivhdr/listy.git
 cd listy
 make run</pre>
-        <button type="button" class="btn small" id="copy">Copy commands</button>
+        <button type="button" class="btn small" data-copy="build">Copy commands</button>
       </div>
       <p><a class="link" href="https://github.com/Avivhdr/listy">View the source on GitHub</a></p>
       <!-- /DOWNLOAD -->

@@ -274,6 +274,7 @@ html.js:not(.panel-open) .aside { opacity: 0; visibility: hidden; }
 /* ---------- On top: the panel over other people's apps ---------- */
 
 .see { display: inline-block; margin-left: 18px; }
+.see a + a { margin-left: 18px; }
 .over { display: flex; flex-direction: column; align-items: center; overflow: clip; padding: clamp(22px, 3.6vh, 40px) var(--gutter) 0; }
 .over-head { width: min(100%, 1180px); display: flex; align-items: center; justify-content: space-between; gap: 14px 40px; margin-bottom: clamp(14px, 2.4vh, 26px); }
 .over h2 { font-size: clamp(1.9rem, 3.5vw, 3.1rem); }
@@ -463,6 +464,15 @@ code { overflow-wrap: anywhere; }
 .get .wrap { min-height: inherit; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 28px; }
 .get h2 { font-size: clamp(2.7rem, 7.4vw, 6.8rem); }
 .get-lede { max-width: 34em; font: 400 clamp(1.1rem, 1.5vw, 1.35rem)/1.5 var(--serif); text-wrap: pretty; }
+/* What the page says depends on the update feed (main.js). */
+:root:not([data-release]) [data-when]:not([data-when~="unknown"]),
+[data-release="none"] [data-when]:not([data-when~="none"]),
+[data-release="live"] [data-when]:not([data-when~="live"]) { display: none; }
+.get-live { display: grid; gap: 14px; width: 100%; }
+.get-version { margin-left: 14px; color: var(--dim); }
+.get-or { margin-top: 12px; }
+.get-live .build { align-items: center; }
+.get-note { color: var(--dim); font-size: 15px; }
 .build { margin: 0; align-items: flex-end; width: min(100%, 640px); padding: 16px 12px 12px 20px; }
 pre { overflow-x: auto; }
 
@@ -528,7 +538,7 @@ pre { overflow-x: auto; }
   .step { font-size: 17px; }
   .leaf { --w: 128vw; }
   .leaf b { font-size: 11px; }
-  .build { flex-direction: column; align-items: stretch; padding: 14px; }
+  .build, .get-live .build { flex-direction: column; align-items: stretch; padding: 14px; }
   .agent { padding: 14px; }
   .agent code { font-size: 12.5px; }
   .btn.small { justify-content: center; min-height: 44px; }
