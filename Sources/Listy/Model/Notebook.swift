@@ -99,9 +99,26 @@ struct Notebook: Equatable {
 
     // MARK: - Note operations
 
-    /// Capture a note into the active list, at the top.
-    func addingNote(text: String) -> Notebook {
-        replacingActive { $0.adding(text: text) }
+    /// Capture a note at the top of a list. Blank or whitespace-only text is ignored, the same
+    /// rule as the capture field. `listName == nil` (or a blank name) uses the active list.
+    /// Otherwise the first list whose name equals `listName`, after trimming, receives the note,
+    /// and the active list stays as it was. An unknown name is a no-op.
+    func addingNote(text: String, toListNamed listName: String? = nil) -> Notebook {
+        let index: Int
+        if let listName {
+            let name = listName.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !name.isEmpty {
+                guard let found = lists.firstIndex(where: { $0.name == name }) else { return self }
+                index = found
+            } else {
+                index = activeIndex
+            }
+        } else {
+            index = activeIndex
+        }
+        var copy = lists
+        copy[index] = copy[index].adding(text: text)
+        return Notebook(lists: copy, activeListID: activeListID)
     }
 
     /// Delete / edit / reorder a note within whichever list holds it. Only the active list's rows

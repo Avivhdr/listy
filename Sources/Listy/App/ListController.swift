@@ -156,6 +156,21 @@ final class ListController {
         pasteboard.setString(list.copyText, forType: .string)
     }
 
+    /// Capture a note from a URL or a notification. Same transition as Enter in the capture
+    /// field, then persist and re-render. Does not open the panel, take focus, clear the draft,
+    /// or close quick add. Returns false when the text is blank or the named list does not exist.
+    @discardableResult
+    func captureExternal(_ request: ExternalAdd) -> Bool {
+        let next = notebook.addingNote(text: request.text, toListNamed: request.listName)
+        guard next != notebook else {
+            NSLog("Listy: external add was ignored")
+            return false
+        }
+        change(animated: true) { _ in next }
+        NSLog("Listy: external add saved")
+        return true
+    }
+
     /// Apply a Notebook transition, persist it, and render it.
     private func change(animated: Bool = false, restored: Set<String> = [],
                         _ transform: (Notebook) -> Notebook) {

@@ -84,6 +84,15 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
   labelled with the list the note will go to. Enter saves it to the active list and closes.
   ⌃Tab changes the target list. Esc closes and keeps the draft.
 
+### Add from the shell
+
+- `listy://add?text=<urlencoded>` adds a note the same way Enter does: on top of the active
+  list, saved at once. The panel does not open, and Listy does not take focus.
+- Add `&list=<name>` to put the note on the list with that name. The name matches the tab,
+  ignoring spaces at the ends. If no list has that name, nothing is added.
+- From a shell, while Listy is running: `open -g "listy://add?text=buy%20milk"` and
+  `open -g "listy://add?text=buy%20milk&list=Inbox"`. Use `%20` for a space, not `+`.
+
 ### Lists
 
 - Lists have a name and an optional single-emoji accent. Add, rename, delete, reorder and accent
@@ -114,7 +123,7 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
 
 ### Scope
 
-- v1: macOS only, local storage only, plus quick add.
+- v1: macOS only, local storage only, plus quick add and add-from-the-shell.
 - Later candidates: search across lists, iCloud sync, Windows.
 
 ### Distribution
