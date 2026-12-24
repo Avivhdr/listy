@@ -38,6 +38,15 @@ The panel is a non-activating `NSPanel` that becomes key without the app activat
 `NSApp.activate` to show the list: it makes Listy frontmost and closing the panel then won't give
 focus back to the app you came from. Only the Settings window activates the app.
 
+## Website
+
+`web/` is the site: plain HTML, CSS and JS, no build step. Vercel serves that folder as the site
+root. The panel on the page is a working copy of the app's, so when the panel's look, keys, motion
+or empty-state text change, change `web/` too. Yellow stays a fill behind text there as well.
+
+Two comments in `web/index.html` mark what is waiting on distribution: `ADDRESS` (absolute
+`og:image`, `og:url`, canonical) and `DOWNLOAD` (the block to swap for a real download button).
+
 ## Releasing and auto-updates (not set up yet)
 
 Distribution is deferred (see PRODUCT.md). When it is added, it copies Focus Pill's setup, and

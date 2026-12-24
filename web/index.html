@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listy: a quick list for your Mac</title>
+  <meta name="description" content="Listy is a menu bar app for macOS. Press a shortcut in any app, type a note, press Return. Press Esc and your cursor is back where you left it.">
+  <meta name="theme-color" content="#E6DEC9">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Listy: a quick list for your Mac">
+  <meta property="og:description" content="Jot it down. Keep your place.">
+  <!-- ADDRESS: when the production address is set, make og:image absolute and add og:url and a canonical link. -->
+  <meta property="og:image" content="/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The words Jot it down. Keep your place. above the Listy panel in a tray of index cards.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="/main.js" defer></script>
+</head>
+<body>
+<!-- The page is a card drawer. Each section is a guide card with a cut tab. A tab sticks to the
+     bottom edge until its card arrives, then to the top edge, so the tabs are also the navigation.
+     The empty .mark spans are the link targets: a stuck element is not a reliable one. -->
+<main class="drawer">
+  <div class="rail" aria-hidden="true"></div>
+
+  <span class="mark" id="listy"></span>
+  <a class="tab" style="--i:0" href="#listy"><span>Listy</span></a>
+  <section class="card hero" aria-labelledby="h-listy">
+    <div class="hero-copy">
+      <h1 id="h-listy">Jot it down. <span class="nb">Keep your place.<i class="caret" aria-hidden="true"></i></span></h1>
+      <p class="lede">Listy is a menu bar app for your Mac. Press a shortcut in any app, type a note, press Return. Press Esc and your cursor is back where you left it.</p>
+      <button class="btn summon" type="button" id="summon" aria-expanded="true" aria-controls="panel">
+        <span id="summon-label">Close the list</span>
+        <span class="combo" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>L</kbd></span>
+      </button>
+    </div>
+
+    <div class="tray" id="tray" aria-hidden="true"></div>
+
+    <div class="stage" id="stage">
+      <div class="panel" id="panel" role="region" aria-label="Listy, working demo">
+        <div class="capture">
+          <input id="capture" type="text" aria-label="New note" placeholder="Add to Inbox" autocomplete="off" enterkeyhint="done" maxlength="300">
+          <i class="caret" id="ghost" aria-hidden="true"></i>
+        </div>
+        <div class="strip">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Lists">
+            <button type="button" role="tab" aria-selected="true">Inbox</button>
+          </div>
+          <button class="glyph add" id="add-list" type="button" aria-label="New list"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+        </div>
+        <div class="list" id="list-wrap" role="tabpanel" aria-label="Notes">
+          <ul id="list">
+            <li class="row"><span class="grip"></span><span class="text">Reply to the landlord</span></li>
+            <li class="row"><span class="grip"></span><span class="text">Check the Friday train times</span></li>
+            <li class="row"><span class="grip"></span><span class="text">Renew the library card</span></li>
+            <li class="row"><span class="grip"></span><span class="text">Idea: open the talk with the map</span></li>
+          </ul>
+          <p class="empty" id="empty" hidden></p>
+        </div>
+      </div>
+      <div class="aside" id="aside">
+        <button type="button" id="undo" disabled>Undo <kbd aria-hidden="true">⌘Z</kbd></button>
+        <fieldset>
+          <legend class="sr">Panel appearance</legend>
+          <label><input type="radio" name="look" value="light" checked><span>Light</span></label>
+          <label><input type="radio" name="look" value="dark"><span>Dark</span></label>
+        </fieldset>
+      </div>
+      <p class="sr" id="live" role="status"></p>
+    </div>
+  </section>
+
+  <span class="mark" id="left-off"></span>
+  <a class="tab" style="--i:1" href="#left-off"><span>Left off</span></a>
+  <section class="card off" aria-labelledby="h-off">
+    <div class="wrap">
+      <div class="off-head">
+        <h2 id="h-off">Left off, on purpose</h2>
+        <p>Listy holds a few named lists of short notes. A note is on the list, or it is gone.</p>
+      </div>
+      <ul class="words" id="words">
+        <li>Due dates</li>
+        <li>Projects</li>
+        <li>Priorities</li>
+        <li>Badges</li>
+        <li>Streaks</li>
+        <li>Points</li>
+      </ul>
+      <p class="words-left">What is left is a list.</p>
+    </div>
+  </section>
+
+  <span class="mark" id="kept"></span>
+  <a class="tab" style="--i:2" href="#kept"><span>Kept</span></a>
+  <section class="card kept" aria-labelledby="h-kept">
+    <div class="wrap">
+      <h2 id="h-kept">Never lose a thought</h2>
+      <ul class="hand" id="hand">
+        <li style="--n:0"><h3>Drafts</h3><p>Close the panel halfway through a sentence. The words are still in the field next time, even after a relaunch.</p></li>
+        <li style="--n:1"><h3>Check-offs</h3><p>⌘Z brings back the last note you checked off or deleted, to the place it came from. Press it again for the one before. This works until you quit Listy.</p></li>
+        <li style="--n:2"><h3>Lists</h3><p>Delete a list and its notes move to the list beside it. Only deleting your last list clears the notes.</p></li>
+        <li style="--n:3"><h3>Edits</h3><p>Clear a note while you edit it, and the edit is cancelled. The note stays as it was.</p></li>
+        <li style="--n:4"><h3>Your place</h3><p>The app you were in stays in front. When the panel closes, that app has the keyboard again.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <span class="mark" id="keys"></span>
+  <a class="tab" style="--i:3" href="#keys"><span>Keys</span></a>
+  <section class="card keys" aria-labelledby="h-keys">
+    <div class="wrap">
+      <div class="keys-head">
+        <h2 id="h-keys">Hands on the keyboard</h2>
+        <p>Everything works with the mouse too. Change the two shortcuts in Settings.</p>
+      </div>
+      <div class="ledger" id="ledger">
+        <div>
+          <h3>From any app</h3>
+          <dl>
+            <div data-key="hyper+l"><dt><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>L</kbd></dt><dd><span>Open or close the list</span></dd></div>
+            <div data-key="hyper+j"><dt><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>J</kbd></dt><dd><span>Quick add</span></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>In the field</h3>
+          <dl>
+            <div data-key="enter"><dt><kbd>Return</kbd></dt><dd><span>Add the note</span></dd></div>
+            <div data-key="arrowdown"><dt><kbd>↓</kbd></dt><dd><span>Go to the notes</span></dd></div>
+            <div data-key="ctrl+tab"><dt><kbd>⌃</kbd><kbd>Tab</kbd></dt><dd><span>Next list</span></dd></div>
+            <div data-key="escape"><dt><kbd>Esc</kbd></dt><dd><span>Close, and keep the draft</span></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>On a note</h3>
+          <dl>
+            <div data-key="space"><dt><kbd>Space</kbd></dt><dd><span>Check off</span></dd></div>
+            <div data-key="enter"><dt><kbd>Return</kbd></dt><dd><span>Edit</span></dd></div>
+            <div data-key="backspace"><dt><kbd>⌫</kbd></dt><dd><span>Delete</span></dd></div>
+            <div data-key="alt+arrow"><dt><kbd>⌥</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd><span>Move up or down</span></dd></div>
+            <div data-key="meta+z"><dt><kbd>⌘</kbd><kbd>Z</kbd></dt><dd><span>Bring back the last note</span></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <span class="mark" id="add"></span>
+  <a class="tab" style="--i:4" href="#add"><span>Add</span></a>
+  <section class="card add-card" aria-labelledby="h-add">
+    <div class="wrap">
+      <h2 id="h-add">Add without opening the list</h2>
+      <div class="add-grid">
+        <div class="ways">
+          <div class="way">
+            <h3>Quick add</h3>
+            <p>A second shortcut opens only the field. Press Return and the note is saved and the field is gone.</p>
+            <div class="quick-slot">
+              <form class="panel quick" id="quick" aria-label="Quick add, working demo">
+                <input id="quick-field" type="text" aria-label="Quick add a note" placeholder="Add to Inbox" autocomplete="off" enterkeyhint="done" maxlength="300">
+                <p id="quick-caption">Adds to Inbox &nbsp; ⌃Tab to switch</p>
+              </form>
+            </div>
+          </div>
+          <div class="way">
+            <h3>From a script</h3>
+            <p>While Listy is running, one command adds a note. The panel stays closed and nothing takes focus.</p>
+            <div class="cmd">
+              <code id="cmd">open -g "listy://add?text=water%20the%20plants"</code>
+              <button type="button" class="btn small" id="run">Run it here</button>
+            </div>
+          </div>
+        </div>
+        <div class="mirror">
+          <h3 id="mirror-name">Inbox</h3>
+          <p class="mirror-note">The next time you open it</p>
+          <ul id="mirror" aria-labelledby="mirror-name"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <span class="mark" id="get"></span>
+  <a class="tab" style="--i:5" href="#get"><span>Get it</span></a>
+  <section class="card get" aria-labelledby="h-get">
+    <div class="wrap">
+      <!-- DOWNLOAD: there is no public build yet. When there is one, replace everything between the
+           two DOWNLOAD comments with this:
+      <h2 id="h-get">Get Listy</h2>
+      <p class="get-lede">For macOS 13 and later. Your notes are stored only on your Mac.</p>
+      <p><a class="btn" href="DOWNLOAD_URL">Download for macOS</a></p>
+      -->
+      <h2 id="h-get">There is no download yet</h2>
+      <p class="get-lede">Until there is one, you can build Listy from its source. You need macOS 13 or later, Xcode and XcodeGen. Your notes are stored only on your Mac.</p>
+      <div class="build">
+        <pre id="build">git clone https://github.com/Avivhdr/listy.git
+cd listy
+make run</pre>
+        <button type="button" class="btn small" id="copy">Copy commands</button>
+      </div>
+      <p><a class="link" href="https://github.com/Avivhdr/listy">View the source on GitHub</a></p>
+      <!-- /DOWNLOAD -->
+    </div>
+  </section>
+</main>
+</body>
+</html>
