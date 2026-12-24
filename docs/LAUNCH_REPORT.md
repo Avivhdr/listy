@@ -1,7 +1,11 @@
 # Listy launch report
 
-Status on 2026-12-24: everything is prepared and tested. Nothing is public yet: no GitHub release, no
-cask, and an empty update feed.
+Listy 1.0.0 (build 2) is public as of 2026-12-24. The app and the disk image are Developer ID signed,
+notarized and stapled.
+
+```sh
+brew install --cask avivhdr/tap/listy
+```
 
 ## Links
 
@@ -10,13 +14,14 @@ cask, and an empty update feed.
 | Site | https://uselisty.vercel.app |
 | Repository | https://github.com/Avivhdr/listy |
 | Update feed | https://uselisty.vercel.app/appcast.xml |
-| Disk image, after the first release | https://github.com/Avivhdr/listy/releases/latest/download/Listy.dmg |
+| Release | https://github.com/Avivhdr/listy/releases/tag/v1.0.0 |
+| Disk image | https://github.com/Avivhdr/listy/releases/latest/download/Listy.dmg |
 | Homebrew tap | https://github.com/Avivhdr/homebrew-tap |
 | CI | https://github.com/Avivhdr/listy/actions/workflows/ci.yml |
 
 ## Permanent values
 
-Do not change these after the first release. A new feed address or a new key leaves every installed
+Do not change these. A new feed address or a new key leaves every installed
 copy unable to update.
 
 - `SUFeedURL`: `https://uselisty.vercel.app/appcast.xml`
@@ -40,11 +45,14 @@ copy unable to update.
 | Website panel, keyboard, phone and reduced motion | All checks passed in Chromium and WebKit |
 | Secrets in the tree and in the history | None found |
 
+## Checks after the launch
+
+| Check | Result |
+|---|---|
+| Public disk image | Same checksum as the cask. Gatekeeper accepts it |
+| Update feed | Build 2. The zip has the length and the signature that the feed gives |
+| Website | Shows version 1.0.0, the download and the Homebrew command in Chromium and WebKit |
+| `brew install --cask avivhdr/tap/listy` over an older copy | Installs and starts. The notes and settings stay the same |
+| Installed app | Reads the public feed |
+
 Not tested yet: an update that installs itself from the public feed. That needs a second release.
-
-## Launch order
-
-1. Merge the pull request. Vercel publishes the site with an empty feed.
-2. Run `./release.sh` on `main`. It publishes the GitHub release, then the cask, then the feed.
-3. Check the feed, the download, the cask and the site from outside.
-4. Back up the Sparkle private key.
