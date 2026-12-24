@@ -13,6 +13,7 @@ import Cocoa
 //   toggle | quick | close | type:<text> | keys:<text> (one key event per character) | enter | down | key:<space|return|delete|up|down|esc>
 //   check:<row> | delete:<row> | undo | nextList | addList | copyList:<list index> | appearance:<system|light|dark>
 //   snapshot:<path.png>  (renders the card to a PNG) | status:<path.txt>
+//   checkUpdates | iconSnapshot:<path.png>  (the menu bar icon)
 //
 // Example:
 //   swift -e 'import Foundation; DistributedNotificationCenter.default().postNotificationName(
@@ -72,9 +73,16 @@ final class DebugHooks {
             view.cacheDisplay(in: view.bounds, to: rep)
             try? rep.representation(using: .png, properties: [:])?
                 .write(to: URL(fileURLWithPath: arg.isEmpty ? "/tmp/listy-settings.png" : arg))
+        case "checkUpdates": (NSApp.delegate as? AppDelegate)?.debugCheckForUpdates()
+        case "iconSnapshot":
+            guard let image = (NSApp.delegate as? AppDelegate)?.debugStatusItem().image,
+                  let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) else { return }
+            try? rep.representation(using: .png, properties: [:])?
+                .write(to: URL(fileURLWithPath: arg.isEmpty ? "/tmp/listy-icon.png" : arg))
         case "status":
             let app = NSApp.delegate as? AppDelegate
             let lines = [
+                "update: \(app?.debugWaitingVersion ?? "none") menu: \(app?.debugStatusItem().titles ?? [])",
                 "open: \(controller.isOpen) mode: \(controller.mode)",
                 "openListTaken: \(app?.openListTaken ?? false) quickAddTaken: \(app?.quickAddTaken ?? false)",
                 "lists: \(controller.debugNotebook.lists.map { "\($0.name)(\($0.count))" })",

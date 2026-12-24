@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var controller: ListController!
     private let settings = SettingsWindowController()
+    private let updater = Updater()
     private let openListHotKey = GlobalHotKey()
     private let quickAddHotKey = GlobalHotKey()
     private(set) var openListTaken = false
@@ -36,6 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         setUpStatusItem()
+        updater.onChange = { [weak self] in self?.renderStatusItem() }
+        updater.start()
         openListHotKey.onPress = { [weak self] in self?.controller.toggle() }
         quickAddHotKey.onPress = { [weak self] in self?.controller.toggleQuickAdd() }
         registerHotKeys()
@@ -82,13 +85,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func setUpStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let image = NSImage(systemSymbolName: "checklist", accessibilityDescription: "Listy")
-        image?.isTemplate = true
-        item.button?.image = image
         item.button?.target = self
         item.button?.action = #selector(statusItemClicked)
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
+        renderStatusItem()
+    }
+
+    /// The checklist, with a dot in its corner while an update waits. The dot is the whole notice:
+    /// a scheduled check never opens a window.
+    private func renderStatusItem() {
+        let label = updater.waitingVersion.map { "Listy, update to \($0) available" } ?? "Listy"
+        guard let symbol = NSImage(systemSymbolName: "checklist", accessibilityDescription: label) else { return }
+        var image = symbol
+        if updater.waitingVersion != nil {
+            let size = NSSize(width: symbol.size.width + 4, height: symbol.size.height + 2)
+            image = NSImage(size: size, flipped: false) { _ in
+                symbol.draw(in: NSRect(origin: .zero, size: symbol.size))
+                let dot = NSRect(x: size.width - 6, y: size.height - 6, width: 6, height: 6)
+                NSGraphicsContext.current?.compositingOperation = .clear
+                NSBezierPath(ovalIn: dot.insetBy(dx: -1.5, dy: -1.5)).fill()
+                NSGraphicsContext.current?.compositingOperation = .sourceOver
+                NSColor.black.setFill()
+                NSBezierPath(ovalIn: dot).fill()
+                return true
+            }
+            image.accessibilityDescription = label
+        }
+        image.isTemplate = true
+        statusItem?.button?.image = image
+        statusItem?.button?.toolTip = updater.waitingVersion.map { "Update to Listy \($0) available" }
     }
 
     /// Left-click toggles the list; right-click or ⌃-click shows the menu.
@@ -112,6 +138,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(quick)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ","))
+        let update = updater.waitingVersion.map { "Update to Listy \($0)…" } ?? "Check for Updates…"
+        menu.addItem(NSMenuItem(title: update, action: #selector(checkForUpdates), keyEquivalent: ""))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Listy", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         for item in menu.items where item.action != #selector(NSApplication.terminate(_:)) { item.target = self }
@@ -119,6 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openListFromMenu() { controller.open(.full) }
+    @objc private func checkForUpdates() { updater.checkForUpdates() }
     @objc private func quickAddFromMenu() { controller.open(.quickAdd) }
 
     // MARK: - Shortcuts
@@ -167,6 +196,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func refreshSettings() { settings.render(settingsSnapshot) }
 
     #if DEBUG
+    var debugWaitingVersion: String? { updater.waitingVersion }
+    func debugCheckForUpdates() { updater.checkForUpdates() }
+
+    /// The menu bar icon and the menu's titles, to check without a click.
+    func debugStatusItem() -> (image: NSImage?, titles: [String]) {
+        (statusItem?.button?.image, buildMenu().items.map(\.title))
+    }
+
     /// Render Settings off-screen for a debug snapshot, without showing or activating anything.
     func debugSettingsView() -> NSView? {
         settings.render(settingsSnapshot)
