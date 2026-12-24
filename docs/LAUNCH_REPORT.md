@@ -30,7 +30,7 @@ copy unable to update.
 | Check | Result |
 |---|---|
 | Unit tests | 178 passed |
-| `./release.sh --dry-run` | Exit 0. Apple accepted the app and the disk image. Both are stapled |
+| `./release.sh --dry-run`, two runs | Exit 0. Apple accepted the app and the disk image. Both are stapled |
 | Gatekeeper, app copied from the disk image and marked as a download | Accepted, Notarized Developer ID |
 | Signature | Valid, Hardened Runtime, arm64 and x86_64 |
 | Signed app with a test bundle id | Starts, loads Sparkle, no crash report |
