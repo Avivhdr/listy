@@ -44,8 +44,9 @@ focus back to the app you came from. Only the Settings window activates the app.
 root. The panel on the page is a working copy of the app's, so when the panel's look, keys, motion
 or empty-state text change, change `web/` too. Yellow stays a fill behind text there as well.
 
-Two comments in `web/index.html` mark what is waiting on distribution: `ADDRESS` (absolute
-`og:image`, `og:url`, canonical) and `DOWNLOAD` (the block to swap for a real download button).
+The address is https://uselisty.vercel.app (Vercel project `uselisty`, root directory `web`). The
+`DOWNLOAD` comment in `web/index.html` marks the block to swap for a real download button when
+distribution is set up.
 
 ## Releasing and auto-updates (not set up yet)
 
