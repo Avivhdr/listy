@@ -27,6 +27,16 @@ targets:
         # Ad-hoc signing until distribution is set up (see PRODUCT.md, "Distribution").
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
+    # XcodeGen writes Sources/Listy/Info.plist from these properties on every generate.
+    # Do not hand-edit that file. CFBundleURLTypes cannot be an INFOPLIST_KEY_* setting.
+    info:
+      path: Sources/Listy/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleTypeRole: Viewer
+            CFBundleURLName: com.avivhadar.Listy
+            CFBundleURLSchemes:
+              - listy
   ListyTests:
     type: bundle.unit-test
     platform: macOS

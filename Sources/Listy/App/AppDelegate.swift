@@ -20,6 +20,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var openListMenuItem: NSMenuItem?
     private var quickAddMenuItem: NSMenuItem?
     private var appearanceObservation: NSKeyValueObservation?
+    private var externalAdd: ExternalAddBridge?
+    /// URLs that arrive before the controller exists, drained at the end of launch.
+    private var pendingExternalURLs: [URL] = []
     #if DEBUG
     private var debugHooks: DebugHooks?
     #endif
@@ -46,6 +49,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         debugHooks = DebugHooks(controller: controller)
         #endif
+
+        externalAdd = ExternalAddBridge(controller: controller)
+        let pending = pendingExternalURLs
+        pendingExternalURLs = []
+        pending.forEach { externalAdd?.handle(url: $0) }
+    }
+
+    /// `listy://add?text=…` from `open -g`. Do not activate: the caller asked to stay in the background.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let externalAdd else {
+            pendingExternalURLs.append(contentsOf: urls)
+            return
+        }
+        urls.forEach { externalAdd.handle(url: $0) }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

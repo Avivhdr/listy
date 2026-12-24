@@ -154,6 +154,44 @@ final class NotebookTests: XCTestCase {
         XCTAssertEqual(b.lists.first(where: { $0.id == "A" })?.notes.map(\.text), ["a1"])
     }
 
+    func testAddingNoteToNamedListKeepsTheActiveList() {
+        let b = book([list(id: "A", name: "Inbox", ["a1"]), list(id: "B", name: "Errands", ["b1"])], active: "A")
+            .addingNote(text: "  stamps  ", toListNamed: "Errands")
+        XCTAssertEqual(b.activeListID, "A")
+        XCTAssertEqual(b.lists.first(where: { $0.id == "B" })?.notes.map(\.text), ["stamps", "b1"])
+        XCTAssertEqual(b.lists.first(where: { $0.id == "A" })?.notes.map(\.text), ["a1"])
+    }
+
+    func testAddingNoteToNamedListTrimsTheName() {
+        let b = book([list(id: "A", name: "Inbox", ["a1"])]).addingNote(text: "milk", toListNamed: "  Inbox  ")
+        XCTAssertEqual(b.activeList.notes.map(\.text), ["milk", "a1"])
+    }
+
+    func testAddingNoteToUnknownListIsNoOp() {
+        let b = book([list(id: "A", name: "Inbox", ["a1"])])
+        XCTAssertEqual(b.addingNote(text: "milk", toListNamed: "Errands"), b)
+    }
+
+    func testAddingBlankNoteToNamedListIsNoOp() {
+        let b = book([list(id: "A", name: "Inbox", ["a1"])])
+        XCTAssertEqual(b.addingNote(text: " \n ", toListNamed: "Inbox"), b)
+    }
+
+    func testAddingNoteToABlankNameUsesTheActiveList() {
+        let b = book([list(id: "A", name: "Inbox", ["a1"]), list(id: "B", name: "Errands", ["b1"])], active: "B")
+            .addingNote(text: "milk", toListNamed: "  ")
+        XCTAssertEqual(b.activeListID, "B")
+        XCTAssertEqual(b.lists.first(where: { $0.id == "B" })?.notes.map(\.text), ["milk", "b1"])
+    }
+
+    func testAddingNoteToDuplicateNameUsesTheFirstList() {
+        let b = book([list(id: "A", name: "Inbox", ["a1"]), list(id: "B", name: "Inbox", ["b1"])], active: "B")
+            .addingNote(text: "milk", toListNamed: "Inbox")
+        XCTAssertEqual(b.lists.first(where: { $0.id == "A" })?.notes.map(\.text), ["milk", "a1"])
+        XCTAssertEqual(b.lists.first(where: { $0.id == "B" })?.notes.map(\.text), ["b1"])
+        XCTAssertEqual(b.activeListID, "B")
+    }
+
     func testRemovingNoteFindsItsList() {
         let b = book([list(id: "A", name: "1", ["a1", "a2"]), list(id: "B", name: "2", ["b1"])], active: "B")
         let result = b.removingNote(id: "A-0")
