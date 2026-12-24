@@ -1,6 +1,24 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" standalone="yes"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
         <title>Listy</title>
+        <item>
+            <title>1.0.0</title>
+            <pubDate>Thu, 24 Dec 2026 14:15:38 +0100</pubDate>
+            <link>https://uselisty.vercel.app</link>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p>First public release of Listy, a quick list for your Mac.</p>
+<ul>
+<li>Press a shortcut in any app, type a note and press Return. Press Esc, and you are back where you were.</li>
+<li>A second shortcut opens only the field, for one quick note.</li>
+<li>Keep several lists. Drag notes between them, check notes off, and undo with ⌘Z.</li>
+<li>Your AI agent or a script can add notes with listy://add.</li>
+<li>Your notes are stored only on your Mac.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/Avivhdr/listy/releases/download/v1.0.0/Listy-1.0.0.zip" length="1875647" type="application/octet-stream" sparkle:edSignature="7QMIeHjcB/P7SOf5amlhb0dED+x5yk4tuPZ1QlB2Q9Sp3P08bx4hae0G94JrKnQOMx9v9uR+bcYg8uMM4Y7DCw=="/>
+        </item>
     </channel>
 </rss>
