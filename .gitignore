@@ -4,4 +4,6 @@ DerivedData/
 *.xcodeproj/
 xcuserdata/
 dist/
+.sparkle-tools/
 .vercel
+.env*

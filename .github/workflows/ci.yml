@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Generated Info.plist is committed
+        run: git diff --exit-code Sources/Listy/Info.plist
+
+      - name: Test
+        run: xcodebuild test -project Listy.xcodeproj -scheme Listy -destination 'platform=macOS' -derivedDataPath build -quiet
+
+      - name: Unsigned Release build
+        run: xcodebuild -project Listy.xcodeproj -scheme Listy -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+
+      - name: Shell scripts and website script parse
+        run: |
+          for f in package.sh release.sh scripts/*.sh; do bash -n "$f"; done
+          node --check web/main.js
+          node --check web/hands.js
+          xmllint --noout web/appcast.xml
