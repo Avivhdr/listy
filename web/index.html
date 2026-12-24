@@ -22,8 +22,9 @@
   <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>document.documentElement.classList.add("js")</script>
+  <script src="/hands.js" defer></script>
   <script src="/main.js" defer></script>
-  <noscript><style>.pick, .board, .deck-acts { display: none !important; }</style></noscript>
+  <noscript><style>.pick, .desk, #run, #teach, .deck-acts { display: none !important; }</style></noscript>
 </head>
 <body>
 <!-- The page is a card drawer. Each section is a guide card with a cut tab. A tab sticks to the
@@ -137,7 +138,7 @@
         <p class="step" id="step">Press your shortcut. Listy opens on top.</p>
         <p class="combo chord" id="chord"><span id="chord-keys"><kbd>⌥</kbd><kbd>L</kbd></span><small>or any keys you choose</small></p>
       </div>
-      <svg class="board" id="board" viewBox="-30 -40 640 290" aria-hidden="true"></svg>
+      <div class="desk" aria-hidden="true"><svg class="board" id="board" viewBox="-30 -40 640 290"></svg><canvas class="hands" id="hands"></canvas></div>
       <div class="deck-acts">
         <button type="button" class="btn small" id="press">Press it yourself</button>
         <button type="button" class="btn small quiet" id="pause">Pause</button>
@@ -223,25 +224,37 @@
   <a class="tab" style="--i:5" href="#add"><span>Add</span></a>
   <section class="card add-card" aria-labelledby="h-add">
     <div class="wrap">
-      <h2 id="h-add">Add without opening the list</h2>
+      <h2 id="h-add">You can add a note. So can your agent.</h2>
       <div class="add-grid">
         <div class="ways">
           <div class="way">
-            <h3>Quick add</h3>
+            <h3>Your agent adds it</h3>
+            <p>Ask your AI agent to put things on your list while it works. Any agent or script that can run a command on your Mac can do it. The list stays closed and nothing takes focus.</p>
+            <div class="agent" id="agent">
+              <p class="ask">Read the email from the venue. Put what I have to do on my list.</p>
+              <ul>
+                <li><code>open -g "listy://add?<wbr>text=Send%20<wbr>the%20<wbr>final%20<wbr>headcount"</code></li>
+                <li><code>open -g "listy://add?<wbr>text=Pay%20<wbr>the%20<wbr>venue%20<wbr>deposit"</code></li>
+              </ul>
+              <p class="reply">Done. There are two new notes on your list.</p>
+              <div class="agent-acts">
+                <button type="button" class="btn small" id="run">Run it</button>
+                <button type="button" class="btn small quiet" id="teach">Copy instructions for your agent</button>
+              </div>
+            </div>
+            <details id="lesson-box">
+              <summary>Read the instructions</summary>
+              <p id="lesson">When you find something I need to do, add it to Listy, the list app on my Mac. Run: open -g "listy://add?text=NOTE". Replace NOTE with a short note, URL-encoded, with %20 for each space. To use a list by name, add &amp;list=NAME after the note. Listy must be running.</p>
+            </details>
+          </div>
+          <div class="way">
+            <h3>You add it</h3>
             <p>A second shortcut opens only the field. Press Return and the note is saved and the field is gone.</p>
             <div class="quick-slot">
               <form class="panel quick" id="quick" aria-label="Quick add, working demo">
                 <input id="quick-field" type="text" aria-label="Quick add a note" placeholder="Add to Inbox" autocomplete="off" enterkeyhint="done" maxlength="300">
                 <p id="quick-caption">Adds to Inbox &nbsp; ⌃Tab to switch</p>
               </form>
-            </div>
-          </div>
-          <div class="way">
-            <h3>From a script</h3>
-            <p>While Listy is running, one command adds a note. The panel stays closed and nothing takes focus.</p>
-            <div class="cmd">
-              <code id="cmd">open -g "listy://add?text=water%20the%20plants"</code>
-              <button type="button" class="btn small" id="run">Run it here</button>
             </div>
           </div>
         </div>

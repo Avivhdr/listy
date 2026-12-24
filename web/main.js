@@ -612,7 +612,7 @@ for (const type of ["pointerdown", "keydown", "focusin"]) panel.addEventListener
 const mirror = $("mirror");
 function renderMirror(freshID) {
   $("mirror-name").textContent = `${activeList().accent} ${activeList().name}`.trim();
-  mirror.replaceChildren(...activeList().notes.slice(0, 6).map((n) => {
+  mirror.replaceChildren(...activeList().notes.slice(0, 4).map((n) => {
     const item = el("li", {}, el("span", { textContent: n.text }));
     item.dataset.id = n.id;
     return item;
@@ -629,6 +629,7 @@ quick.addEventListener("submit", async (e) => {
   const text = quickField.value;
   if (!text.trim() || quickBusy) return;
   quickBusy = true;
+  stopTour();
   // The app sweeps what you typed, saves it, and closes. The page then brings the field back.
   if (!reduced()) {
     const copy = el("span", { className: "qtext", textContent: text });
@@ -653,7 +654,37 @@ quickField.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.key === "Tab") { e.preventDefault(); activate(book.active + (e.shiftKey ? -1 : 1)); }
 });
 
-$("run").onclick = () => addNote(new URL($("cmd").textContent.match(/"(.+)"/)[1]).searchParams.get("text"));
+// The agent's commands, run one at a time. Each lands on the list the way `listy://add` does.
+let agentBusy = false;
+async function runAgent() {
+  if (agentBusy) return;
+  agentBusy = true;
+  stopTour(); // The intro checks a note off, and it must not be one of these.
+  const agent = $("agent"), lines = agent.querySelectorAll("code");
+  agent.classList.remove("done");
+  lines.forEach((line) => line.classList.remove("ran"));
+  for (const line of lines) {
+    if (!reduced()) await wait(650);
+    line.classList.add("ran");
+    addNote(new URL(line.textContent.match(/"(.+)"/)[1]).searchParams.get("text"));
+  }
+  if (!reduced()) await wait(500);
+  agent.classList.add("done");
+  agentBusy = false;
+}
+$("run").onclick = runAgent;
+$("teach").onclick = async (e) => {
+  const button = e.currentTarget, before = button.textContent;
+  try {
+    await navigator.clipboard.writeText($("lesson").textContent.trim());
+    button.textContent = "Copied. Paste it to your agent.";
+  } catch {
+    $("lesson-box").open = true;
+    getSelection().selectAllChildren($("lesson"));
+    button.textContent = "Selected, now copy";
+  }
+  setTimeout(() => { button.textContent = before; }, 2200);
+};
 
 $("copy")?.addEventListener("click", async (e) => {
   const button = e.currentTarget;
@@ -784,6 +815,7 @@ const scene = (() => {
     g.setAttribute("class", "key");
     g.innerHTML = `<rect x="${x * U}" y="${row * U}" width="${w * U - 4}" height="${U - 4}" rx="6"/><text x="${x * U + 8}" y="${row * U + 15}">${label}</text>`;
     board.append(g);
+    g.center = [x * U + w * U / 2 - 2, row * U + U / 2 - 2];
     keys[id] = g;
   };
   const row = (letters, x, r) => [...letters].forEach((c, i) => put(c, c.toUpperCase(), x + i, r));
@@ -797,29 +829,49 @@ const scene = (() => {
   // the space bar. Esc puts the panel away.
   const CHORD = ["alt2", "l"], ESC = ["esc"];
 
-  // A hand is a palm and five round-ended strokes, drawn once thick in ink and once thinner in
-  // paper, so the outlines merge into one. Each finger: tip, bend, base, thickness.
-  function hand(cls, palm, fingers) {
-    const shapes = (extra) => `<path d="${palm}" stroke-width="${30 + extra}"/>` +
-      fingers.map(([t, m, b, w]) => `<path fill="none" d="M${t} Q${m} ${b}" stroke-width="${w + extra}"/>`).join("");
-    const nails = fingers.map(([t, m, , w]) => {
-      const turn = Math.atan2(m[0] - t[0], t[1] - m[1]) * (180 / Math.PI) + 180;
-      return `<rect class="nail" x="${-w * 0.25}" y="${-w * 0.36}" width="${w * 0.5}" height="${w * 0.5}" rx="${w * 0.2}" transform="translate(${t}) rotate(${turn})"/>`;
-    }).join("");
-    const g = document.createElementNS(NS, "g");
-    g.setAttribute("class", `hands ${cls}`);
-    g.innerHTML = `<g class="line">${shapes(4)}</g><g class="skin">${shapes(0)}</g>${nails}`;
-    board.append(g);
-    return g;
-  }
-  const left = hand("hand-l", "M10 232L104 222L128 290L104 420H12L-6 300z", [
-    [[25, 134], [6, 174], [6, 228], 25], [[60, 148], [44, 180], [40, 222], 28], [[99, 146], [84, 178], [74, 218], 29],
-    [[141, 148], [126, 180], [106, 222], 28], [[171, 228], [160, 262], [112, 300], 30]]);
-  const right = hand("hand-r", "M492 208L578 214L604 296L592 420H494L478 296z", [
-    [[414, 70], [466, 118], [488, 204], 27], [[466, 46], [502, 112], [520, 200], 28], [[513, 50], [544, 116], [552, 204], 27],
-    [[556, 82], [578, 146], [582, 214], 24], [[437, 154], [446, 216], [490, 288], 28]]);
-  const pose = (l, r) => { left.style.transform = `translate(${l[0]}px, ${l[1]}px)`; right.style.transform = `translate(${r[0]}px, ${r[1]}px)`; };
-  const POSES = { away: () => pose([20, 230], [50, 270]), rest: () => pose([54, -26], [-64, 24]), chord: () => pose([30, 230], [0, 0]), esc: () => pose([-3, -146], [0, 270]) };
+  // The hands (hands.js). Touch typing: every key has a finger, thumb 0 to little finger 4.
+  const FINGER = {};
+  const assign = (side, finger, ids) => { for (const id of ids) FINGER[id] = [side, finger]; };
+  assign("left", 4, [..."1qaz", "tab", "caps", "shift"]); assign("left", 3, [..."2wsx", "esc"]); assign("left", 2, "3edc"); assign("left", 1, "45rtfgvb");
+  assign("right", 1, "67yuhjnm"); assign("right", 2, "8ik,"); assign("right", 3, "9ol."); assign("right", 4, [..."0p;/-'", "enter"]); assign("right", 0, " ");
+  const HOME = { left: [150, 318, 0.05, [246, 142], "f", "d", "s", "a"], right: [386, 318, -0.05, [290, 142], "j", "k", "l", ";"] };
+  const spot = (id) => keys[id].center;
+  const homeKey = (side, finger) => { const k = HOME[side][3 + finger]; return typeof k === "string" ? spot(k) : k; };
+  const settleOn = (side) => hands.place(side, ...HOME[side].slice(0, 3), Object.fromEntries([0, 1, 2, 3, 4].map((f) => [f, homeKey(side, f)])));
+  const POSES = {
+    away() { hands.place("left", 90, 640, 0.1); hands.place("right", 460, 640, -0.1); },
+    rest() { settleOn("left"); settleOn("right"); },
+    // One hand: index finger on L, thumb tucked onto the ⌥ beside the space bar.
+    chord() { hands.place("left", 90, 640, 0.1); hands.place("right", 584, 276, -0.58, { 0: [432, 152], 1: [414, 68] }); },
+    esc() { hands.place("left", 46, 246, 0.1, { 3: [20, -13] }); hands.place("right", 460, 640, -0.1); },
+  };
+  let hands = null, posed = "chord", stirred = 0;
+  const lively = () => watching() && !paused && !reduced() && (state === "playing" || performance.now() - stirred < 1600);
+  const stir = () => { stirred = performance.now(); if (!hands) return; if (reduced()) hands.settle(); else hands.wake(lively); };
+  const pose = (next) => { posed = next; if (hands) POSES[next](); stir(); };
+  const point = (id) => {
+    if (!hands || !FINGER[id]) return;
+    const [side, finger] = FINGER[id], to = spot(id), from = homeKey(side, finger);
+    hands.reach(side, finger, finger ? to : [clamp(from[0], to[0] - 80, to[0] + 80), to[1]], (to[0] - from[0]) * (finger ? 0.42 : 0), (to[1] - from[1]) * 0.4);
+  };
+  const strikeKey = (id, on, light) => {
+    if (!hands) return;
+    const [side, finger] = posed === "chord" ? ["right", id === "l" ? 1 : 0] : FINGER[id] ?? [];
+    if (side) hands.press(side, finger, on, light);
+    stir();
+  };
+  // The shader takes a moment to compile, so it waits for a quiet moment. A busy page may never have
+  // one, so the wait has a limit.
+  const later = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 800 }) : (f) => setTimeout(f, 600);
+  addEventListener("load", () => later(() => {
+    hands = makeHands($("hands"));
+    if (!hands) return $("hands").remove();
+    POSES[posed]();
+    hands.settle();
+    if (posed === "chord" && open) { CHORD.forEach((id) => strikeKey(id, true)); hands.settle(); }
+    new ResizeObserver(() => hands.draw()).observe($("hands"));
+    stir();
+  }));
   const down = (ids, on) => {
     ids.forEach((id) => keys[id]?.classList.toggle("down", on));
     // Fingers cover the labels, so the shortcut is also spelled out beside the keyboard.
@@ -833,7 +885,7 @@ const scene = (() => {
   };
   const allUp = () => down(Object.keys(keys), false);
 
-  let name = "call", run = 0, paused = false, open = true, mine = false, tapSide = 0, closing = null;
+  let name = "call", run = 0, paused = false, open = true, mine = false, closing = null;
   const STOP = Symbol("stop");
 
   const addMini = (text, animate) => {
@@ -890,8 +942,9 @@ const scene = (() => {
     if (s.into) $(s.into).textContent = s.text.split("|")[0];
     else $("caption").textContent = s.say[1];
     stepEl.textContent = s.steps[1];
-    POSES.chord();
+    pose("chord");
     down(CHORD, true);
+    CHORD.forEach((id) => strikeKey(id, true));
     show(true);
     label("done");
     syncPause();
@@ -904,38 +957,49 @@ const scene = (() => {
     const me = ++run;
     const hold = async (ms) => {
       await wait(ms);
-      while (me === run && (paused || !watching())) await wait(90);
+      if (paused || !watching()) {
+        while (me === run && (paused || !watching())) await wait(90);
+        stir();
+      }
       if (me !== run) throw STOP;
     };
-    const tap = async (ch, ms) => {
-      const id = ch.toLowerCase();
+    // While one finger is down, the next one is already on its way.
+    const tap = async (ch, ms, next) => {
+      const id = ch.toLowerCase(), [side, finger] = FINGER[id] ?? [];
+      point(id);
       down([id], true);
-      tapSide = "qwertasdfgzxcvb".includes(id) ? 0 : 1;
-      pose([54, tapSide ? -26 : -21], [-64, tapSide ? 29 : 24]);
-      await hold(ms * 0.6);
+      strikeKey(id, true);
+      await hold(ms * 0.5);
+      if (next) point(next.toLowerCase());
       down([id], false);
-      await hold(ms * 0.4);
+      strikeKey(id, false);
+      const then = FINGER[next?.toLowerCase()];
+      if (hands && side && !(then && then[0] === side && then[1] === finger)) hands.reach(side, finger, homeKey(side, finger));
+      await hold(ms * 0.5);
     };
+    const ready = async (ch) => { if (ch) point(ch.toLowerCase()); await hold(180); };
     const strike = async (on) => {
       const ids = on ? CHORD : ESC;
       spell(!on);
-      POSES[on ? "chord" : "esc"]();
-      await hold(420);
+      pose(on ? "chord" : "esc");
+      await hold(560);
       down(ids, true);
+      ids.forEach((id) => strikeKey(id, true, true));
       await hold(90);
       show(on);
       await hold(520);
       down(ids, false);
+      ids.forEach((id) => strikeKey(id, false));
     };
     set(next);
     syncPause();
     const s = SCENES[next];
     const [before, after] = (s.text ?? "|").split("|");
-    const type = async (text, ms) => { for (const ch of text) { $(s.into).textContent += ch; await tap(ch, ms); } };
+    const type = async (text, ms) => { for (let i = 0; i < text.length; i++) { $(s.into).textContent += text[i]; await tap(text[i], ms, text[i + 1]); } };
     let talking = null;
     try {
       if (s.say) {
-        POSES.away();
+        pose("away");
         // The call does not wait for you: the captions run on behind the panel.
         talking = (async () => {
           for (const line of s.say) {
@@ -946,31 +1010,37 @@ const scene = (() => {
         })().catch(() => {});
         await hold(startAtPress ? 300 : 4300);
       } else {
-        POSES.rest();
+        pose("rest");
         const lead = before.length - (startAtPress ? 0 : 26);
         $(s.into).textContent = before.slice(0, lead);
         await hold(500);
-        await type(before.slice(lead), 78);
+        await ready(before[lead]);
+        await type(before.slice(lead), 92);
         await hold(350);
       }
       stepEl.textContent = s.steps[1];
       await strike(true);
       stepEl.textContent = s.steps[2];
-      POSES.rest();
-      await hold(320);
-      for (const ch of s.note) { input.value += ch; moveGhost(); await tap(ch, 82); }
-      await hold(260);
+      pose("rest");
+      await hold(380);
+      await ready(s.note[0]);
+      for (let i = 0; i < s.note.length; i++) { input.value += s.note[i]; moveGhost(); await tap(s.note[i], 96, s.note[i + 1]); }
+      point("enter");
+      await hold(300);
       screen.classList.add("replied");
       down(["enter"], true);
+      strikeKey("enter", true);
       input.value = "";
       moveGhost();
       addMini(s.note, true);
       await hold(170);
       down(["enter"], false);
+      strikeKey("enter", false);
+      pose("rest");
       await hold(900);
       stepEl.textContent = s.steps[3];
       await strike(false);
-      if (s.into) { POSES.rest(); await hold(380); await type(after, 78); } else POSES.away();
+      if (s.into) { pose("rest"); await hold(560); await ready(after[0]); await type(after, 92); } else pose("away");
       await hold(2200);
       const following = NAMES[NAMES.indexOf(next) + 1];
       if (following) play(following); else still("call");
@@ -992,10 +1062,11 @@ const scene = (() => {
       input.value = "";
       moveGhost();
     }
-    POSES[byEsc ? "esc" : "chord"]();
-    if (!reduced()) await wait(300);
+    pose(byEsc ? "esc" : "chord");
+    if (!reduced()) await wait(340);
     if (me !== run) return;
     down(ids, true);
+    ids.forEach((id) => strikeKey(id, true, true));
     if (!reduced()) await wait(80);
     mine = opening;
     input.readOnly = !opening;
@@ -1008,7 +1079,7 @@ const scene = (() => {
     await wait(450);
     if (me !== run) return;
     allUp();
-    SCENES[name].into || !opening ? POSES.rest() : POSES.away();
+    pose(SCENES[name].into || opening ? "rest" : "away");
   }
 
   let state = "";
@@ -1055,3 +1126,4 @@ measure();
 document.fonts.ready.then(() => { fitWidth(); markTab(); });
 tour();
 once($("screen"), 0.6, () => scene.begin());
+once($("agent"), 0.7, () => { if (!reduced()) runAgent(); });
