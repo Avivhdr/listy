@@ -109,7 +109,7 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
 
 - Menu bar only (`LSUIElement`). No Dock icon.
 - Left-click on the menu bar icon toggles the panel. Right-click or ⌃-click shows a menu with
-  Open List, Settings, and Quit. Check for Updates joins it once distribution is set up.
+  Open List, Quick Add, Settings, Check for Updates, and Quit.
 - Launch at login is on by default and can be turned off in Settings.
 - Settings has both shortcuts (each with a recorder), launch at login, sounds on or off, and
   appearance (Light, Dark, or Match System, which is the default). If a shortcut can't be
@@ -126,12 +126,21 @@ Summon, capture or review, dismiss. Every decision below serves that loop.
 - v1: macOS only, local storage only, plus quick add and add-from-the-shell.
 - Later candidates: search across lists, iCloud sync, Windows.
 
+### Updates
+
+- Listy checks for a new version once a day. A check that finds one opens no window: the menu bar
+  icon gets a dot, and the menu item reads "Update to Listy <version>…". Sparkle's window opens only
+  from that item.
+- Nothing installs until the user says so.
+
 ### Distribution
 
-Deferred until the app has been seen running. The plan is Focus Pill's setup: Developer ID signed
-and notarized, Sparkle updates, appcast and downloads served from a `web/` folder in this repo on
-a domain the user owns. Still open: the domain (`SUFeedURL` is permanent once shipped), and
-whether Listy reuses Focus Pill's team and Sparkle signing key or gets its own key.
+- The repository is public. Listy is free, under the MIT license.
+- Each version is a GitHub release with a Developer ID signed and notarized disk image, and a zip
+  for updates. There is also a Homebrew cask, `avivhdr/tap/listy`.
+- Updates come through Sparkle. The feed is `https://uselisty.vercel.app/appcast.xml`, served from
+  `web/`. That address and Listy's own signing key are permanent.
+- The website offers the download only when the feed has a release.
 
 ## Brand personality
 

@@ -1,0 +1,26 @@
+name: Bug report
+description: Listy did something wrong.
+title: "Bug: "
+body:
+  - type: input
+    id: listy-version
+    attributes:
+      label: Listy version
+      description: In Finder, select Listy in Applications and press ⌘I.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      description: Apple menu, About This Mac.
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what Listy did. Leave out notes you do not want to share.
+    validations:
+      required: true

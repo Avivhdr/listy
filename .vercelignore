@@ -1,0 +1,4 @@
+# The site root is web/. Keep the app out of CLI deploys.
+*
+!web
+!web/**

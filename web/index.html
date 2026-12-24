@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listy: a quick list for your Mac</title>
+  <meta name="description" content="Listy is a menu bar app for macOS. Press a shortcut in any app, type a note, press Return. Press Esc and your cursor is back where you left it.">
+  <meta name="theme-color" content="#E6DEC9">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Listy: a quick list for your Mac">
+  <meta property="og:description" content="Jot it down. Keep your place.">
+  <meta property="og:url" content="https://uselisty.vercel.app/">
+  <meta property="og:image" content="https://uselisty.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The words Jot it down. Keep your place. above the Listy panel in a tray of index cards.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://uselisty.vercel.app/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="/hands.js" defer></script>
+  <script src="/main.js" defer></script>
+  <noscript><style>.pick, .desk, #run, #teach, .deck-acts, [data-copy] { display: none !important; }</style></noscript>
+</head>
+<body>
+<!-- The page is a card drawer. Each section is a guide card with a cut tab. A tab sticks to the
+     bottom edge until its card arrives, then to the top edge, so the tabs are also the navigation.
+     The empty .mark spans are the link targets: a stuck element is not a reliable one. -->
+<main class="drawer">
+  <div class="rail" aria-hidden="true"></div>
+
+  <span class="mark" id="listy"></span>
+  <a class="tab" style="--i:0" href="#listy"><span>Listy</span></a>
+  <section class="card hero" aria-labelledby="h-listy">
+    <div class="hero-copy">
+      <h1 id="h-listy">Jot it down. <span class="nb">Keep your place.<i class="caret" aria-hidden="true"></i></span></h1>
+      <p class="lede">Listy is a menu bar app for your Mac. Press a shortcut in any app, type a note, press Return. Press Esc and your cursor is back where you left it.</p>
+      <button class="btn summon" type="button" id="summon" aria-expanded="true" aria-controls="panel">
+        <span id="summon-label">Close the list</span>
+        <span class="combo" id="summon-keys" aria-hidden="true"><kbd>Esc</kbd></span>
+      </button>
+      <span class="see"><a class="link" href="#on-top">See it over a call</a> <a class="link" href="#get" data-when="live">Download</a></span>
+    </div>
+
+    <div class="tray" id="tray" aria-hidden="true"></div>
+
+    <div class="stage" id="stage">
+      <div class="panel" id="panel" role="region" aria-label="Listy, working demo">
+        <div class="capture">
+          <input id="capture" type="text" aria-label="New note" placeholder="Add to Inbox" autocomplete="off" enterkeyhint="done" maxlength="300">
+          <i class="caret" id="ghost" aria-hidden="true"></i>
+        </div>
+        <div class="strip">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Lists">
+            <button type="button" role="tab" aria-selected="true">Inbox</button>
+          </div>
+          <button class="glyph add" id="add-list" type="button" aria-label="New list"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+        </div>
+        <div class="list" id="list-wrap" role="tabpanel" aria-label="Notes">
+          <ul id="list">
+            <li class="row"><span class="grip"></span><span class="text">Reply to the landlord</span></li>
+            <li class="row"><span class="grip"></span><span class="text">Check the Friday train times</span></li>
+            <li class="row"><span class="grip"></span><span class="text">Renew the library card</span></li>
+            <li class="row"><span class="grip"></span><span class="text">Idea: open the talk with the map</span></li>
+          </ul>
+          <p class="empty" id="empty" hidden></p>
+        </div>
+      </div>
+      <div class="aside" id="aside">
+        <button type="button" id="undo" disabled>Undo <kbd aria-hidden="true">⌘Z</kbd></button>
+        <fieldset>
+          <legend class="sr">Panel appearance</legend>
+          <label><input type="radio" name="look" value="light" checked><span>Light</span></label>
+          <label><input type="radio" name="look" value="dark"><span>Dark</span></label>
+        </fieldset>
+      </div>
+      <p class="sr" id="live" role="status"></p>
+    </div>
+  </section>
+
+  <span class="mark" id="on-top"></span>
+  <a class="tab" style="--i:1" href="#on-top"><span>On top</span></a>
+  <section class="card over" aria-labelledby="h-over">
+    <div class="over-head">
+      <div>
+        <h2 id="h-over">On top of whatever you are doing</h2>
+        <p>When you think of something, press ⌥L with your right hand, write it down, and press Esc to close the list.</p>
+      </div>
+      <fieldset class="pick" id="pick">
+        <legend class="sr">What you are doing</legend>
+        <label><input type="radio" name="scene" value="call" checked><span>On a call</span></label>
+        <label><input type="radio" name="scene" value="chat"><span>In Slack</span></label>
+        <label><input type="radio" name="scene" value="write"><span>Writing</span></label>
+      </fieldset>
+    </div>
+
+    <div class="screen" id="screen" data-scene="write">
+      <div class="menubar" aria-hidden="true"><i></i><b id="app-name">Editor</b><svg viewBox="0 0 16 16"><path d="M2 4.200 3.300 5.500 5.600 2.800M2 11.200l1.300 1.300 2.300-2.700M8.500 4.300H14M8.500 11.300H14"/></svg></div>
+      <div class="app call" aria-hidden="true">
+        <div class="tiles" id="tiles"></div>
+        <p class="caption" id="caption"></p>
+      </div>
+      <div class="app write" aria-hidden="true">
+        <div class="page">
+          <p class="page-title">The reading room</p>
+          <p>Nobody here will tell you to be quiet. The room does that. The ceiling is high, the floor is cork, and a dropped pencil is an event.</p>
+          <p>It opens at nine. The first person in takes the seat by the window, and the lamps come on one row at a time.</p>
+          <p><span id="write-text">By ten every chair is taken, and the only sound is pages turning and the old radi</span><i class="caret steady"></i></p>
+        </div>
+      </div>
+      <div class="app chat" aria-hidden="true">
+        <div class="side"><b>Reading room</b><span># general</span><span class="on"># events</span><span># building</span><span># new-books</span></div>
+        <div class="room">
+          <p class="room-name"># events</p>
+          <div class="msgs">
+            <p><i style="--c:#C9BB99">T</i><b>Theo</b> <small>9:58</small><br>The poster is up by the front door.</p>
+            <p><i style="--c:#B9C2A6">S</i><b>Sam</b> <small>10:15</small><br>It looks good. Do we have a time for the talk?</p>
+            <p><i style="--c:#D3C8AC">I</i><b>Ines</b> <small>10:42</small><br>The Friday talk is confirmed. Six o’clock.</p>
+            <p><i style="--c:#B9C2A6">S</i><b>Sam</b> <small>10:44</small><br>Great. Can you send me the room plan today?</p>
+            <p class="late"><i style="--c:#B9C2A6">S</i><b>Sam</b> <small>10:45</small><br>No rush, any time before four.</p>
+          </div>
+          <p class="composer"><span id="chat-text"></span><em class="caret steady"></em></p>
+        </div>
+      </div>
+      <div class="panel mini" id="mini" role="region" aria-label="Listy over another app, working demo">
+        <div class="capture"><input id="mini-field" type="text" aria-label="New note" placeholder="Add to Inbox" autocomplete="off" enterkeyhint="done" maxlength="120" readonly><i class="caret" id="mini-ghost" aria-hidden="true"></i></div>
+        <div class="strip" aria-hidden="true"><div class="tabs"><span class="on">Inbox</span><span>🏠&ensp;Home</span><span>📚&ensp;To read</span></div></div>
+        <div class="list"><ul id="mini-list"><li class="row"><span class="grip"></span><span class="text">Reply to the landlord</span></li><li class="row"><span class="grip"></span><span class="text">Renew the library card</span></li></ul></div>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="now">
+        <p class="step" id="step">Press your shortcut. Listy opens on top.</p>
+        <p class="combo chord" id="chord"><span id="chord-keys"><kbd>⌥</kbd><kbd>L</kbd></span><small>or any keys you choose</small></p>
+      </div>
+      <div class="desk" aria-hidden="true"><svg class="board" id="board" viewBox="-30 -40 640 290"></svg><canvas class="hands" id="hands"></canvas></div>
+      <div class="deck-acts">
+        <button type="button" class="btn small" id="press">Press it yourself</button>
+        <button type="button" class="btn small quiet" id="pause">Pause</button>
+      </div>
+    </div>
+  </section>
+
+  <span class="mark" id="left-off"></span>
+  <a class="tab" style="--i:2" href="#left-off"><span>Left off</span></a>
+  <section class="card off" aria-labelledby="h-off">
+    <div class="wrap">
+      <div class="off-head">
+        <h2 id="h-off">Left off, on purpose</h2>
+        <p>Listy holds a few named lists of short notes. A note is on the list, or it is gone.</p>
+      </div>
+      <ul class="words" id="words">
+        <li>Due dates</li>
+        <li>Projects</li>
+        <li>Priorities</li>
+        <li>Badges</li>
+        <li>Streaks</li>
+        <li>Points</li>
+      </ul>
+      <p class="words-left">What is left is a list.</p>
+    </div>
+  </section>
+
+  <span class="mark" id="kept"></span>
+  <a class="tab" style="--i:3" href="#kept"><span>Kept</span></a>
+  <section class="card kept" aria-labelledby="h-kept">
+    <div class="wrap">
+      <h2 id="h-kept">Never lose a thought</h2>
+      <ul class="hand" id="hand">
+        <li style="--n:0"><h3>Drafts</h3><p>Close the panel halfway through a sentence. The words are still in the field next time, even after a relaunch.</p></li>
+        <li style="--n:1"><h3>Check-offs</h3><p>⌘Z brings back the last note you checked off or deleted, to the place it came from. Press it again for the one before. This works until you quit Listy.</p></li>
+        <li style="--n:2"><h3>Lists</h3><p>Delete a list and its notes move to the list beside it. Only deleting your last list clears the notes.</p></li>
+        <li style="--n:3"><h3>Edits</h3><p>Clear a note while you edit it, and the edit is cancelled. The note stays as it was.</p></li>
+        <li style="--n:4"><h3>Your place</h3><p>The app you were in stays in front. When the panel closes, that app has the keyboard again.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <span class="mark" id="keys"></span>
+  <a class="tab" style="--i:4" href="#keys"><span>Keys</span></a>
+  <section class="card keys" aria-labelledby="h-keys">
+    <div class="wrap">
+      <div class="keys-head">
+        <h2 id="h-keys">Hands on the keyboard</h2>
+        <p>Everything works with the mouse too. This page uses ⌥L. Listy starts with the two shortcuts below, and you can change both in Settings.</p>
+      </div>
+      <div class="ledger" id="ledger">
+        <div>
+          <h3>From any app</h3>
+          <dl>
+            <div data-key="hyper+l"><dt><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>L</kbd></dt><dd><span>Open or close the list</span></dd></div>
+            <div data-key="hyper+j"><dt><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>J</kbd></dt><dd><span>Quick add</span></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>In the field</h3>
+          <dl>
+            <div data-key="enter"><dt><kbd>Return</kbd></dt><dd><span>Add the note</span></dd></div>
+            <div data-key="arrowdown"><dt><kbd>↓</kbd></dt><dd><span>Go to the notes</span></dd></div>
+            <div data-key="ctrl+tab"><dt><kbd>⌃</kbd><kbd>Tab</kbd></dt><dd><span>Next list</span></dd></div>
+            <div data-key="escape"><dt><kbd>Esc</kbd></dt><dd><span>Close, and keep the draft</span></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>On a note</h3>
+          <dl>
+            <div data-key="space"><dt><kbd>Space</kbd></dt><dd><span>Check off</span></dd></div>
+            <div data-key="enter"><dt><kbd>Return</kbd></dt><dd><span>Edit</span></dd></div>
+            <div data-key="backspace"><dt><kbd>⌫</kbd></dt><dd><span>Delete</span></dd></div>
+            <div data-key="alt+arrow"><dt><kbd>⌥</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd><span>Move up or down</span></dd></div>
+            <div data-key="meta+z"><dt><kbd>⌘</kbd><kbd>Z</kbd></dt><dd><span>Bring back the last note</span></dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <span class="mark" id="add"></span>
+  <a class="tab" style="--i:5" href="#add"><span>Add</span></a>
+  <section class="card add-card" aria-labelledby="h-add">
+    <div class="wrap">
+      <h2 id="h-add">You can add a note. So can your agent.</h2>
+      <div class="add-grid">
+        <div class="ways">
+          <div class="way">
+            <h3>Your agent adds it</h3>
+            <p>Ask your AI agent to put things on your list while it works. Any agent or script that can run a command on your Mac can do it. The list stays closed and nothing takes focus.</p>
+            <div class="agent" id="agent">
+              <p class="ask">Read the email from the venue. Put what I have to do on my list.</p>
+              <ul>
+                <li><code>open -g "listy://add?<wbr>text=Send%20<wbr>the%20<wbr>final%20<wbr>headcount"</code></li>
+                <li><code>open -g "listy://add?<wbr>text=Pay%20<wbr>the%20<wbr>venue%20<wbr>deposit"</code></li>
+              </ul>
+              <p class="reply">Done. There are two new notes on your list.</p>
+              <div class="agent-acts">
+                <button type="button" class="btn small" id="run">Run it</button>
+                <button type="button" class="btn small quiet" id="teach">Copy instructions for your agent</button>
+              </div>
+            </div>
+            <details id="lesson-box">
+              <summary>Read the instructions</summary>
+              <p id="lesson">When you find something I need to do, add it to Listy, the list app on my Mac. Run: open -g "listy://add?text=NOTE". Replace NOTE with a short note, URL-encoded, with %20 for each space. To use a list by name, add &amp;list=NAME after the note. Listy must be running.</p>
+            </details>
+          </div>
+          <div class="way">
+            <h3>You add it</h3>
+            <p>A second shortcut opens only the field. Press Return and the note is saved and the field is gone.</p>
+            <div class="quick-slot">
+              <form class="panel quick" id="quick" aria-label="Quick add, working demo">
+                <input id="quick-field" type="text" aria-label="Quick add a note" placeholder="Add to Inbox" autocomplete="off" enterkeyhint="done" maxlength="300">
+                <p id="quick-caption">Adds to Inbox &nbsp; ⌃Tab to switch</p>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="mirror">
+          <h3 id="mirror-name">Inbox</h3>
+          <p class="mirror-note">The next time you open it</p>
+          <ul id="mirror" aria-labelledby="mirror-name"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <span class="mark" id="get"></span>
+  <a class="tab" style="--i:6" href="#get"><span>Get it</span></a>
+  <section class="card get" aria-labelledby="h-get">
+    <div class="wrap">
+      <!-- DOWNLOAD: main.js reads /appcast.xml, the feed the app updates from, and sets data-release
+           on <html>. "live": the feed has a release, so the download works. "none": the feed is empty.
+           Not set (no JavaScript, or the feed did not load): only what is true either way. -->
+      <h2 id="h-get"><span data-when="unknown live">Get Listy</span><span data-when="none">There is no download yet</span></h2>
+      <p class="get-lede" data-when="unknown live">For macOS 13 and later. Your notes are stored only on your Mac.</p>
+      <p class="get-lede" data-when="none">Until there is one, you can build Listy from its source. You need macOS 13 or later, Xcode and XcodeGen. Your notes are stored only on your Mac.</p>
+      <p data-when="unknown"><a class="btn" href="https://github.com/Avivhdr/listy/releases">See the releases on GitHub</a></p>
+      <div class="get-live" data-when="live">
+        <p><a class="btn" href="https://github.com/Avivhdr/listy/releases/latest/download/Listy.dmg">Download for macOS</a> <span class="get-version">Version <span id="version"></span></span></p>
+        <p class="get-or">Or install it with Homebrew:</p>
+        <div class="build">
+          <pre id="brew">brew install --cask avivhdr/tap/listy</pre>
+          <button type="button" class="btn small" data-copy="brew">Copy command</button>
+        </div>
+        <p class="get-note">Listy looks for a new version once a day, and installs it only when you say so.</p>
+      </div>
+      <div class="build" data-when="none">
+        <pre id="build">git clone https://github.com/Avivhdr/listy.git
+cd listy
+make run</pre>
+        <button type="button" class="btn small" data-copy="build">Copy commands</button>
+      </div>
+      <p><a class="link" href="https://github.com/Avivhdr/listy">View the source on GitHub</a></p>
+      <!-- /DOWNLOAD -->
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -134,6 +134,16 @@ A short `text-dim` line in the list area that teaches the next step: "Nothing he
 and press Return." When a check-off empties the list, it reads "All clear." instead, with a
 highlighter swipe under it and the list-emptied sound.
 
+### Menu bar icon
+
+The SF Symbol `checklist`, as a template image. While an update waits, it has a dot in its top
+right corner. That dot is the whole notice.
+
+### App icon
+
+An index card with a cut tab and one highlighted line, on warm paper. `make icon` draws it, and
+`web/favicon.svg` is the same drawing.
+
 ## Motion
 
 The hero moment is the check-off: a highlighter band sweeps across the note, the text gets struck
