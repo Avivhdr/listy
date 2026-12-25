@@ -853,44 +853,40 @@ const scene = (() => {
   const assign = (side, finger, ids) => { for (const id of ids) FINGER[id] = [side, finger]; };
   assign("left", 4, [..."1qaz", "tab", "caps", "shift"]); assign("left", 3, [..."2wsx", "esc"]); assign("left", 2, "3edc"); assign("left", 1, "45rtfgvb");
   assign("right", 1, "67yuhjnm"); assign("right", 2, "8ik,"); assign("right", 3, "9ol."); assign("right", 4, [..."0p;/-'", "enter"]); assign("right", 0, " ");
-  const HOME = { left: [150, 318, 0.05, [246, 142], "f", "d", "s", "a"], right: [386, 318, -0.05, [290, 142], "j", "k", "l", ";"] };
+  // Each hand's turn, where its thumb sits on the space bar, and its four home keys.
+  const HOME = { left: [0.12, [240, 142], "f", "d", "s", "a"], right: [-0.12, [296, 142], "j", "k", "l", ";"] };
+  const AWAY = { left: [0.16, [70, 600]], right: [-0.3, [560, 590]] };
   const spot = (id) => keys[id].center;
-  const homeKey = (side, finger) => { const k = HOME[side][3 + finger]; return typeof k === "string" ? spot(k) : k; };
-  const settleOn = (side) => hands.place(side, ...HOME[side].slice(0, 3), Object.fromEntries([0, 1, 2, 3, 4].map((f) => [f, homeKey(side, f)])));
+  const homeKey = (side, finger) => { const k = HOME[side][1 + finger]; return typeof k === "string" ? spot(k) : k; };
+  const hands = makeHands($("hands"));
+  // A hand that a pose has no use for stays where it was: on the home row, or off the keyboard.
+  const HAND = {
+    away: (side) => hands.place(side, AWAY[side][0], {}, AWAY[side][1]),
+    home: (side) => hands.place(side, HOME[side][0], Object.fromEntries([0, 1, 2, 3, 4].map((f) => [f, homeKey(side, f)]))),
+  };
+  let resting = false;
   const POSES = {
-    away() { hands.place("left", 90, 640, 0.1); hands.place("right", 460, 640, -0.1); },
-    rest() { settleOn("left"); settleOn("right"); },
-    // One hand: index finger on L, thumb tucked onto the ⌥ beside the space bar.
-    chord() { hands.place("left", 90, 640, 0.1); hands.place("right", 584, 276, -0.58, { 0: [432, 152], 1: [414, 68] }); },
-    esc() { hands.place("left", 46, 246, 0.1, { 3: [20, -13] }); hands.place("right", 460, 640, -0.1); },
+    away() { resting = false; HAND.away("left"); HAND.away("right"); },
+    rest() { resting = true; HAND.home("left"); HAND.home("right"); },
+    // One hand, reaching in from the right: index finger on L, thumb on the ⌥ beside the space bar.
+    chord() { HAND[resting ? "home" : "away"]("left"); hands.place("right", -0.52, { 0: spot("alt2"), 1: spot("l") }); },
+    esc() { hands.place("left", 0.1, { 3: spot("esc") }); HAND[resting ? "home" : "away"]("right"); },
   };
-  let hands = null, posed = "chord", stirred = 0;
+  let posed = "chord", stirred = 0;
   const lively = () => watching() && !paused && !reduced() && (state === "playing" || performance.now() - stirred < 1600);
-  const stir = () => { stirred = performance.now(); if (!hands) return; if (reduced()) hands.settle(); else hands.wake(lively); };
-  const pose = (next) => { posed = next; if (hands) POSES[next](); stir(); };
+  const stir = () => { stirred = performance.now(); if (reduced()) hands.settle(); else hands.wake(lively); };
+  const pose = (next) => { posed = next; POSES[next](); stir(); };
   const point = (id) => {
-    if (!hands || !FINGER[id]) return;
-    const [side, finger] = FINGER[id], to = spot(id), from = homeKey(side, finger);
-    hands.reach(side, finger, finger ? to : [clamp(from[0], to[0] - 80, to[0] + 80), to[1]], (to[0] - from[0]) * (finger ? 0.42 : 0), (to[1] - from[1]) * 0.4);
+    if (!FINGER[id]) return;
+    const [side, finger] = FINGER[id], to = spot(id);
+    // The space bar is pressed where the thumb already is.
+    hands.reach(side, finger, finger ? to : [clamp(homeKey(side, 0)[0], to[0] - 80, to[0] + 80), to[1]]);
   };
-  const strikeKey = (id, on, light) => {
-    if (!hands) return;
+  const strikeKey = (id, on) => {
     const [side, finger] = posed === "chord" ? ["right", id === "l" ? 1 : 0] : FINGER[id] ?? [];
-    if (side) hands.press(side, finger, on, light);
+    if (side) hands.press(side, finger, on);
     stir();
   };
-  // The shader takes a moment to compile, so it waits for a quiet moment. A busy page may never have
-  // one, so the wait has a limit.
-  const later = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 800 }) : (f) => setTimeout(f, 600);
-  addEventListener("load", () => later(() => {
-    hands = makeHands($("hands"));
-    if (!hands) return $("hands").remove();
-    POSES[posed]();
-    hands.settle();
-    if (posed === "chord" && open) { CHORD.forEach((id) => strikeKey(id, true)); hands.settle(); }
-    new ResizeObserver(() => hands.draw()).observe($("hands"));
-    stir();
-  }));
   const down = (ids, on) => {
     ids.forEach((id) => keys[id]?.classList.toggle("down", on));
     // Fingers cover the labels, so the shortcut is also spelled out beside the keyboard.
@@ -993,7 +989,7 @@ const scene = (() => {
       down([id], false);
       strikeKey(id, false);
       const then = FINGER[next?.toLowerCase()];
-      if (hands && side && !(then && then[0] === side && then[1] === finger)) hands.reach(side, finger, homeKey(side, finger));
+      if (side && !(then && then[0] === side && then[1] === finger)) hands.reach(side, finger);
       await hold(ms * 0.5);
     };
     const ready = async (ch) => { if (ch) point(ch.toLowerCase()); await hold(180); };
@@ -1003,7 +999,7 @@ const scene = (() => {
       pose(on ? "chord" : "esc");
       await hold(560);
       down(ids, true);
-      ids.forEach((id) => strikeKey(id, true, true));
+      ids.forEach((id) => strikeKey(id, true));
       await hold(90);
       show(on);
       await hold(520);
@@ -1085,7 +1081,7 @@ const scene = (() => {
     if (!reduced()) await wait(340);
     if (me !== run) return;
     down(ids, true);
-    ids.forEach((id) => strikeKey(id, true, true));
+    ids.forEach((id) => strikeKey(id, true));
     if (!reduced()) await wait(80);
     mine = opening;
     input.readOnly = !opening;
@@ -1135,6 +1131,7 @@ const scene = (() => {
   new ResizeObserver(() => screen.style.setProperty("--z", clamp((screen.clientWidth * 0.29) / 420, 0.58, 0.9).toFixed(3))).observe(screen);
 
   still("call");
+  hands.settle();
   return { card, press: () => { label("done"); press(); }, begin: () => { if (!reduced()) start("call"); } };
 })();
 

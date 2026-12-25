@@ -362,8 +362,14 @@ html.js:not(.panel-open) .aside { opacity: 0; visibility: hidden; }
 .btn.quiet:hover { background: rgb(30 27 22 / .07); }
 .desk { position: relative; width: 100%; }
 .board { display: block; width: 100%; height: auto; overflow: visible; }
-/* Larger than the keyboard on every side (VIEW in hands.js), so the wrists can leave it. */
+/* Larger than the keyboard on every side (its viewBox), so the wrists can leave it. */
 .hands { position: absolute; left: -15.625%; top: -17.2414%; width: 131.25%; height: 151.7241%; pointer-events: none; }
+/* The hands are cut from the same paper as the people on the call, and "You" is wearing the sleeves. */
+.hands .shade { fill: rgb(60 46 16 / .2); }
+.hands .skin { fill: #EAD6B3; }
+.hands .nails { fill: #F6ECD6; }
+.hands .sleeve { fill: #8A7C62; }
+.hands .cuff { fill: none; stroke: #6E624C; stroke-width: 2; }
 .board .key rect { fill: #FBF8EE; stroke: rgb(30 27 22 / .2); transition: fill .12s var(--out); }
 .board .key text { fill: #5C5548; font: 500 12px var(--ui); }
 .board .key { transition: transform .08s var(--out); }
